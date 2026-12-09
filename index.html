@@ -497,26 +497,26 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     canvas#ishiharaCanvas {
-      width: 210px;
-      height: 210px;
+      width: 216px;
+      height: 216px;
       border-radius: 50%;
-      background: #0b0f17;
+      background: #0d121d;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
 
     .ishihara-meta {
       font-size: 12px;
-      color: var(--accent);
+      color: var(--muted);
       font-weight: 700;
     }
 
     .ishihara-choices {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 7px;
     }
 
@@ -525,7 +525,7 @@
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 11px;
-      padding: 9px 6px;
+      padding: 9px 8px;
       font-size: 13px;
       font-weight: 800;
       cursor: pointer;
@@ -659,10 +659,10 @@
 
   <div class="modal-backdrop" id="testModal">
     <div class="card">
-      <h3 id="testTitle">اختبار Ishihara التفاعلي</h3>
-      <p id="testDesc">ما الرقم الذي تراه وسط النقاط الملونة؟ (للمعاينة السريعة وليس تشخيصاً طبياً)</p>
+      <h3 id="testTitle">اختبار Ishihara</h3>
+      <p id="testDesc">اختر ما تراه داخل الدائرة:</p>
       <div class="ishihara-wrap">
-        <canvas id="ishiharaCanvas" width="220" height="220"></canvas>
+        <canvas id="ishiharaCanvas" width="216" height="216"></canvas>
         <div class="ishihara-meta" id="ishiharaMeta">اللوحة 1 / 4</div>
       </div>
       <div class="ishihara-choices" id="ishiharaChoices"></div>
@@ -692,35 +692,31 @@
       const ISHIHARA_PLATES = [
         {
           digit: "12",
-          options: ["12", "8", "29", "لا شيء"],
-          bg: ["#83a878", "#96b889", "#729868", "#a4c496"],
-          fg: ["#e06448", "#d44d35", "#e87c62", "#c8402a"],
-          arHint: "لوحة تحكم أساسية (الرقم 12)",
-          enHint: "Control plate (Digit 12)"
+          options: ["12", "8", "29", "مش شايف إشي"],
+          enOptions: ["12", "8", "29", "Nothing"],
+          bg: ["#86a979", "#98ba8a", "#749867", "#a5c597"],
+          fg: ["#e35d42", "#d3482d", "#ec7459", "#c2391f"]
         },
         {
           digit: "8",
-          options: ["8", "3", "5", "6"],
-          bg: ["#87a879", "#779969", "#9ab98b", "#68895b"],
-          fg: ["#de5b45", "#cf4833", "#e6735c", "#be3a27"],
-          arHint: "فحص التمييز الأحمر-الأخضر (الرقم 8)",
-          enHint: "Red-Green check (Digit 8)"
+          options: ["8", "3", "5", "مش شايف إشي"],
+          enOptions: ["8", "3", "5", "Nothing"],
+          bg: ["#88ab7b", "#779a6a", "#9ab98b", "#668859"],
+          fg: ["#e0573e", "#ce442b", "#e86e56", "#bc351d"]
         },
         {
           digit: "29",
-          options: ["29", "70", "21", "74"],
-          bg: ["#7da372", "#8fb283", "#6b9162", "#9ec091"],
-          fg: ["#e26243", "#d14b2f", "#ec7b5e", "#c23c24"],
-          arHint: "فحص الأرقام المتداخلة (الرقم 29)",
-          enHint: "Embedded number check (Digit 29)"
+          options: ["29", "70", "74", "مش شايف إشي"],
+          enOptions: ["29", "70", "74", "Nothing"],
+          bg: ["#7fa474", "#91b384", "#6d9262", "#a0c193"],
+          fg: ["#e45e40", "#d2492c", "#ed765a", "#c03a1e"]
         },
         {
           digit: "74",
-          options: ["74", "21", "47", "17"],
-          bg: ["#85a677", "#749667", "#97b788", "#658659"],
-          fg: ["#dc5942", "#cb452e", "#e57058", "#b93824"],
-          arHint: "فحص التباين اللوني (الرقم 74)",
-          enHint: "Chromatic contrast check (Digit 74)"
+          options: ["74", "21", "47", "مش شايف إشي"],
+          enOptions: ["74", "21", "47", "Nothing"],
+          bg: ["#86a878", "#759768", "#98b889", "#658657"],
+          fg: ["#df563d", "#cd432a", "#e76d55", "#bb341c"]
         }
       ];
 
@@ -783,13 +779,13 @@
           camTitle: "تشغيل كاميرا K Lens",
           camDesc: "اسمح بالوصول إلى الكاميرا لمعاينة الألوان مباشرة وتحديد أسماء الألوان في الوقت الفعلي.",
           startCam: "تشغيل الكاميرا",
-          testTitle: "اختبار Ishihara التفاعلي",
-          testDesc: "ما الرقم الذي تراه وسط النقاط الملونة؟ (للمعاينة السريعة وليس تشخيصاً طبياً)",
+          testTitle: "اختبار Ishihara",
+          testDesc: "اختر ما تراه داخل الدائرة:",
           nextPlate: "اللوحة التالية",
           close: "إغلاق",
           plateOf: (i, total) => `اللوحة ${i + 1} / ${total}`,
-          correctMsg: (ans) => `إجابة صحيحة: الرقم ${ans}`,
-          wrongMsg: (ans) => `الرقم الظاهر هو ${ans} — جرّب تغيير وضع أو شدة الفلتر بالأسفل.`,
+          correctMsg: (ans) => `صحيح — الرقم داخل الدائرة: ${ans}`,
+          wrongMsg: (ans) => `الرقم داخل الدائرة هو: ${ans}`,
           frozenMsg: "تم تجميد الصورة",
           liveMsg: "عادت الكاميرا المباشرة",
           savedMsg: "تم حفظ اللقطة",
@@ -824,13 +820,13 @@
           camTitle: "Enable K Lens Camera",
           camDesc: "Allow camera access for live color assistance and real-time color naming.",
           startCam: "Enable Camera",
-          testTitle: "Interactive Ishihara Check",
-          testDesc: "Which number do you see inside the dots? (Quick preview only, not a medical diagnosis)",
+          testTitle: "Ishihara Check",
+          testDesc: "Select what you see inside the circle:",
           nextPlate: "Next Plate",
           close: "Close",
           plateOf: (i, total) => `Plate ${i + 1} / ${total}`,
-          correctMsg: (ans) => `Correct: Digit ${ans}`,
-          wrongMsg: (ans) => `Target digit is ${ans} — try adjusting filter mode or strength below.`,
+          correctMsg: (ans) => `Correct — digit inside circle: ${ans}`,
+          wrongMsg: (ans) => `Digit inside circle: ${ans}`,
           frozenMsg: "Frame frozen",
           liveMsg: "Live camera resumed",
           savedMsg: "Snapshot saved",
@@ -901,7 +897,7 @@
         const t = UI_TEXT[state.lang];
         state.plateAnswered = false;
         el.ishiharaFeedback.textContent = "";
-        el.ishiharaMeta.textContent = `${t.plateOf(state.plateIndex, ISHIHARA_PLATES.length)} • ${state.lang === "ar" ? plate.arHint : plate.enHint}`;
+        el.ishiharaMeta.textContent = t.plateOf(state.plateIndex, ISHIHARA_PLATES.length);
 
         const size = ishiharaCanvas.width;
         const cx = size / 2;
@@ -916,8 +912,8 @@
         mCtx.fillStyle = "#fff";
         mCtx.textAlign = "center";
         mCtx.textBaseline = "middle";
-        mCtx.font = plate.digit.length === 1 ? "900 108px system-ui, sans-serif" : "900 84px system-ui, sans-serif";
-        mCtx.fillText(plate.digit, cx, cy + 3);
+        mCtx.font = plate.digit.length === 1 ? "900 124px system-ui, sans-serif" : "900 98px system-ui, sans-serif";
+        mCtx.fillText(plate.digit, cx, cy + 4);
         const maskData = mCtx.getImageData(0, 0, size, size).data;
 
         ishiharaCtx.clearRect(0, 0, size, size);
@@ -925,28 +921,28 @@
         ishiharaCtx.beginPath();
         ishiharaCtx.arc(cx, cy, outerR, 0, Math.PI * 2);
         ishiharaCtx.clip();
-        ishiharaCtx.fillStyle = "#101622";
+        ishiharaCtx.fillStyle = "#121826";
         ishiharaCtx.fillRect(0, 0, size, size);
 
         const dots = [];
-        let seed = (state.plateIndex + 1) * 9301 + 49297;
+        let seed = (state.plateIndex + 1) * 7919 + 104729;
         const rand = () => {
           seed = (seed * 1664525 + 1013904223) % 4294967296;
           return seed / 4294967296;
         };
 
-        for (let attempt = 0; attempt < 950 && dots.length < 340; attempt++) {
+        for (let attempt = 0; attempt < 1300 && dots.length < 440; attempt++) {
           const angle = rand() * Math.PI * 2;
-          const dist = Math.sqrt(rand()) * (outerR - 8);
+          const dist = Math.sqrt(rand()) * (outerR - 6);
           const x = cx + Math.cos(angle) * dist;
           const y = cy + Math.sin(angle) * dist;
-          const r = 3.5 + rand() * 5.2;
+          const r = 3.2 + rand() * 4.4;
 
           let overlaps = false;
           for (let j = 0; j < dots.length; j++) {
             const dx = x - dots[j].x;
             const dy = y - dots[j].y;
-            const minSep = r + dots[j].r + 1.2;
+            const minSep = r + dots[j].r + 0.9;
             if (dx * dx + dy * dy < minSep * minSep) {
               overlaps = true;
               break;
@@ -957,7 +953,7 @@
           dots.push({ x, y, r });
           const ix = Math.max(0, Math.min(size - 1, x | 0));
           const iy = Math.max(0, Math.min(size - 1, y | 0));
-          const isDigit = maskData[(iy * size + ix) * 4 + 3] > 110;
+          const isDigit = maskData[(iy * size + ix) * 4 + 3] > 105;
           const palette = isDigit ? plate.fg : plate.bg;
           ishiharaCtx.fillStyle = palette[(attempt + dots.length) % palette.length];
           ishiharaCtx.beginPath();
@@ -967,8 +963,10 @@
 
         ishiharaCtx.restore();
 
+        const choiceLabels = state.lang === "ar" ? plate.options : plate.enOptions;
         el.ishiharaChoices.innerHTML = "";
-        plate.options.forEach((opt) => {
+        choiceLabels.forEach((opt, idx) => {
+          const isCorrectChoice = plate.options[idx] === plate.digit;
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "choice-btn";
@@ -976,14 +974,13 @@
           btn.addEventListener("click", () => {
             if (state.plateAnswered) return;
             state.plateAnswered = true;
-            const isCorrect = opt === plate.digit;
-            btn.classList.add(isCorrect ? "correct" : "wrong");
-            if (!isCorrect) {
-              el.ishiharaChoices.querySelectorAll(".choice-btn").forEach((b) => {
-                if (b.textContent === plate.digit) b.classList.add("correct");
+            btn.classList.add(isCorrectChoice ? "correct" : "wrong");
+            if (!isCorrectChoice) {
+              el.ishiharaChoices.querySelectorAll(".choice-btn").forEach((b, bIdx) => {
+                if (plate.options[bIdx] === plate.digit) b.classList.add("correct");
               });
             }
-            el.ishiharaFeedback.textContent = isCorrect ? t.correctMsg(plate.digit) : t.wrongMsg(plate.digit);
+            el.ishiharaFeedback.textContent = isCorrectChoice ? t.correctMsg(plate.digit) : t.wrongMsg(plate.digit);
           });
           el.ishiharaChoices.appendChild(btn);
         });
@@ -1461,80 +1458,6 @@
         renderIshiharaPlate();
       });
 
-      el.closeTestBtn.addEventListener("click", () => el.testModal.classList.remove("active"));
-
-      el.resetBtn.addEventListener("click", () => {
-        state.mode = "normal";
-        state.strength = 0.75;
-        state.crosshair = true;
-        state.split = false;
-        state.splitRatio = 0.5;
-        state.popEnabled = false;
-        state.popColor = null;
-        state.showText = true;
-        state.frozen = false;
-        setZoom(1.0);
-        setHudHidden(false);
-
-        el.strengthSlider.value = 75;
-        el.strengthValue.textContent = "75%";
-        el.freezeBtn.textContent = "⏸";
-        el.crosshair.classList.add("active");
-        el.crosshairBtn.classList.add("active");
-        el.splitBtn.classList.remove("active");
-        el.popToggleBtn.classList.remove("active");
-        el.popRow.classList.remove("active");
-        el.textToggleBtn.classList.add("active");
-        el.colorReadout.classList.remove("hidden");
-        el.modePills.querySelectorAll(".pill").forEach((p) => {
-          p.classList.toggle("active", p.dataset.mode === "normal");
-        });
-        updateSplitVisuals();
-        buildPopPalette();
-        showToast(UI_TEXT[state.lang].resetMsg);
-      });
-
-      function setSplitFromClientY(clientY) {
-        const ratio = clientY / Math.max(1, window.innerHeight);
-        state.splitRatio = Math.max(0.15, Math.min(0.85, ratio));
-        updateSplitVisuals();
-      }
-
-      el.splitHandle.addEventListener("pointerdown", (e) => {
-        draggingSplit = true;
-        el.splitHandle.setPointerCapture(e.pointerId);
-      });
-
-      el.splitHandle.addEventListener("pointermove", (e) => {
-        if (draggingSplit) setSplitFromClientY(e.clientY);
-      });
-
-      el.splitHandle.addEventListener("pointerup", () => {
-        draggingSplit = false;
-      });
-
-      el.startCamBtn.addEventListener("click", () => startCamera(false));
-      window.addEventListener("resize", resizeCanvas);
-
-      if ("serviceWorker" in navigator) {
-        window.addEventListener("load", () => {
-          navigator.serviceWorker.register("sw.js").catch(() => {});
-        });
-      }
-
-      resizeCanvas();
-      applyLanguage();
-      setZoom(1.0);
-      startCamera(false);
-      requestAnimationFrame(renderFrame);
-    })();
-  </script>
-</body>
-</html>[state.lang].savedMsg);
-        } catch (_) {}
-      });
-
-      el.testBtn.addEventListener("click", () => el.testModal.classList.add("active"));
       el.closeTestBtn.addEventListener("click", () => el.testModal.classList.remove("active"));
 
       el.resetBtn.addEventListener("click", () => {
