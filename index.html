@@ -114,8 +114,8 @@
       position: fixed;
       right: 14px;
       transform: translateY(-50%);
-      background: rgba(12, 16, 26, 0.86);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(12, 16, 26, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       color: #fff;
       font-size: 11px;
       font-weight: 700;
@@ -129,7 +129,7 @@
     .split-badge.top-label { top: calc(var(--split-y, 50%) - 22px); }
     .split-badge.bottom-label {
       top: calc(var(--split-y, 50%) + 22px);
-      border-color: rgba(56, 189, 248, 0.7);
+      border-color: rgba(56, 189, 248, 0.75);
       color: #7dd3fc;
     }
 
@@ -579,8 +579,8 @@
 
   <div class="crosshair active" id="crosshair"><div class="crosshair-ring"></div></div>
   <div class="split-line" id="splitLine"></div>
-  <div class="split-badge top-label" id="topSplitBadge">عادي</div>
-  <div class="split-badge bottom-label" id="bottomSplitBadge">فلتر العمى</div>
+  <div class="split-badge top-label" id="topSplitBadge">بدون عمى</div>
+  <div class="split-badge bottom-label" id="bottomSplitBadge">مع عمى</div>
   <div class="split-handle" id="splitHandle">⇅</div>
 
   <div class="top-bar" id="topBar">
@@ -759,8 +759,8 @@
           centerSub: "المركز • اضغط للنطق",
           crosshair: "🎯 المؤشر",
           split: "⇵ مقارنة",
-          topLabel: "عادي",
-          bottomLabel: "فلتر العمى",
+          topLabel: "بدون عمى",
+          bottomLabel: "مع عمى",
           pop: "🎨 إبراز لون",
           test: "🧪 Ishihara",
           reset: "↺ ضبط",
@@ -800,8 +800,8 @@
           centerSub: "Center • Tap to speak",
           crosshair: "🎯 Target",
           split: "⇵ Compare",
-          topLabel: "Normal",
-          bottomLabel: "Blind Filter",
+          topLabel: "No Filter",
+          bottomLabel: "With Filter",
           pop: "🎨 Color Pop",
           test: "🧪 Ishihara",
           reset: "↺ Reset",
@@ -1064,10 +1064,10 @@
         return h >= minH && h <= maxH;
       }
 
-      function transformPixel(r, g, b, useBlindFilter) {
-        const k = state.strength;
+      function transformPixel(r, g, b, forceBlindFilter) {
+        const k = forceBlindFilter ? Math.max(state.strength, 0.75) : state.strength;
         let nr = r, ng = g, nb = b;
-        const activeMode = useBlindFilter && state.mode === "normal" ? "deutan" : state.mode;
+        const activeMode = forceBlindFilter && state.mode === "normal" ? "deutan" : state.mode;
 
         if (activeMode === "protan") {
           const tr = 0.567 * r + 0.433 * g;
