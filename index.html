@@ -11,9 +11,9 @@
   <style>
     :root {
       --bg: #090b10;
-      --panel: rgba(16, 20, 30, 0.86);
+      --panel: rgba(16, 20, 30, 0.82);
       --panel-solid: #121723;
-      --border: rgba(255, 255, 255, 0.14);
+      --border: rgba(255, 255, 255, 0.13);
       --text: #f3f6fc;
       --muted: #9aa5b8;
       --accent: #38bdf8;
@@ -99,23 +99,46 @@
 
     .split-line {
       position: fixed;
-      top: 0;
-      bottom: 0;
-      width: 3px;
+      left: 0;
+      right: 0;
+      height: 3px;
       background: #fff;
       box-shadow: 0 0 12px rgba(0, 0, 0, 0.85);
       z-index: 15;
       display: none;
       touch-action: none;
-      cursor: ew-resize;
+      cursor: ns-resize;
+    }
+
+    .split-badge {
+      position: fixed;
+      right: 14px;
+      transform: translateY(-50%);
+      background: rgba(12, 16, 26, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 8px;
+      z-index: 14;
+      display: none;
+      pointer-events: none;
+    }
+
+    .split-badge.top-label { top: calc(var(--split-y, 50%) - 22px); }
+    .split-badge.bottom-label {
+      top: calc(var(--split-y, 50%) + 22px);
+      border-color: rgba(56, 189, 248, 0.7);
+      color: #7dd3fc;
     }
 
     .split-handle {
       position: fixed;
-      top: 50%;
+      left: 50%;
       transform: translate(-50%, -50%);
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       background: rgba(15, 20, 32, 0.92);
       border: 2px solid #fff;
@@ -129,7 +152,8 @@
       touch-action: none;
     }
 
-    .split-line.active { display: block; }
+    .split-line.active,
+    .split-badge.active { display: block; }
     .split-handle.active { display: flex; }
 
     .top-bar {
@@ -137,15 +161,15 @@
       top: 0;
       left: 0;
       right: 0;
-      padding: 12px 14px;
+      padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       z-index: 25;
-      background: linear-gradient(to bottom, rgba(5, 7, 12, 0.88), rgba(5, 7, 12, 0));
+      background: linear-gradient(to bottom, rgba(5, 7, 12, 0.85), rgba(5, 7, 12, 0));
       pointer-events: none;
-      transition: opacity 0.22s ease, transform 0.22s ease;
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
 
     .top-bar > * { pointer-events: auto; }
@@ -153,19 +177,19 @@
     .brand-badge {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       background: var(--panel);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      padding: 7px 12px;
+      padding: 6px 11px;
       border-radius: 999px;
       font-weight: 800;
-      font-size: 14px;
+      font-size: 13px;
     }
 
     .brand-dot {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: linear-gradient(135deg, #38bdf8, #a855f7, #22c55e);
     }
@@ -173,35 +197,35 @@
     .color-readout {
       display: flex;
       align-items: center;
-      gap: 10px;
-      background: rgba(12, 16, 26, 0.9);
+      gap: 9px;
+      background: rgba(12, 16, 26, 0.88);
       backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 6px 12px;
-      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 5px 11px;
+      border-radius: 15px;
       cursor: pointer;
     }
 
     .color-readout.hidden { display: none; }
 
     .swatch {
-      width: 28px;
-      height: 28px;
-      border-radius: 9px;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
       border: 2px solid rgba(255, 255, 255, 0.85);
       background: #ffffff;
       flex-shrink: 0;
     }
 
     .color-name {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
       display: block;
       line-height: 1.15;
     }
 
     .color-sub {
-      font-size: 11px;
+      font-size: 10px;
       color: var(--muted);
       display: block;
     }
@@ -209,14 +233,14 @@
     .top-actions { display: flex; gap: 6px; }
 
     .icon-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
       border: 1px solid var(--border);
       background: var(--panel);
       backdrop-filter: blur(12px);
       color: var(--text);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
@@ -236,12 +260,12 @@
       right: 0;
       bottom: 0;
       z-index: 25;
-      padding: 12px 14px 18px;
-      background: linear-gradient(to top, rgba(5, 7, 12, 0.96) 68%, rgba(5, 7, 12, 0));
+      padding: 8px 12px 14px;
+      background: linear-gradient(to top, rgba(5, 7, 12, 0.94) 62%, rgba(5, 7, 12, 0));
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      transition: opacity 0.22s ease, transform 0.22s ease;
+      gap: 7px;
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
 
     body.hud-hidden .top-bar,
@@ -250,36 +274,33 @@
       pointer-events: none;
     }
 
-    body.hud-hidden .top-bar {
-      transform: translateY(-16px);
-    }
-
-    body.hud-hidden .bottom-dock {
-      transform: translateY(20px);
-    }
+    body.hud-hidden .top-bar { transform: translateY(-14px); }
+    body.hud-hidden .bottom-dock { transform: translateY(18px); }
 
     .quick-toggles {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       overflow-x: auto;
-      padding-bottom: 2px;
+      scrollbar-width: none;
     }
+
+    .quick-toggles::-webkit-scrollbar { display: none; }
 
     .chip-btn {
       background: var(--panel);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       color: var(--text);
-      border-radius: 12px;
-      padding: 8px 12px;
-      font-size: 12px;
+      border-radius: 11px;
+      padding: 6px 10px;
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
     }
 
     .chip-btn.active {
-      background: rgba(34, 197, 94, 0.22);
+      background: rgba(34, 197, 94, 0.2);
       border-color: var(--accent-2);
       color: #86efac;
     }
@@ -288,26 +309,26 @@
       background: var(--panel);
       backdrop-filter: blur(16px);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 12px;
+      border-radius: 16px;
+      padding: 9px 10px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
     .mode-pills {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      gap: 5px;
     }
 
     .pill {
-      padding: 8px 6px;
-      border-radius: 11px;
+      padding: 7px 5px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.04);
       color: var(--text);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
@@ -322,26 +343,46 @@
       font-weight: 800;
     }
 
-    .slider-row {
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .slider-box {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 12px;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 5px 8px;
+      font-size: 11px;
       color: var(--muted);
     }
 
-    .slider-row input[type="range"] {
+    .slider-box input[type="range"] {
       flex: 1;
+      min-width: 48px;
+      height: 18px;
       accent-color: var(--accent);
     }
 
-    .zoom-preset-btn {
-      background: rgba(255, 255, 255, 0.07);
+    .slider-val {
+      color: var(--text);
+      font-weight: 700;
+      font-size: 11px;
+      min-width: 28px;
+      text-align: center;
+    }
+
+    .zoom-reset-btn {
+      background: rgba(255, 255, 255, 0.08);
       border: 1px solid var(--border);
       color: var(--text);
-      border-radius: 8px;
-      padding: 4px 8px;
-      font-size: 11px;
+      border-radius: 7px;
+      padding: 2px 6px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -352,46 +393,46 @@
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
+      padding-top: 2px;
     }
 
     .pop-row.active { display: flex; }
 
-    .pop-colors { display: flex; gap: 7px; flex-wrap: wrap; }
+    .pop-colors { display: flex; gap: 6px; flex-wrap: wrap; }
 
     .pop-chip {
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       border: 2px solid rgba(255, 255, 255, 0.35);
       cursor: pointer;
     }
 
     .pop-chip.active {
-      transform: scale(1.15);
+      transform: scale(1.12);
       border-color: #fff;
       box-shadow: 0 0 0 2px var(--accent);
     }
 
     .camera-actions {
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr 1fr auto 1fr;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      gap: 7px;
     }
 
     .shutter-btn {
-      width: 56px;
-      height: 56px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
-      border: 3px solid #fff;
-      background: rgba(255, 255, 255, 0.18);
+      border: 2.5px solid #fff;
+      background: rgba(255, 255, 255, 0.16);
       color: #fff;
-      font-size: 18px;
+      font-size: 16px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
     }
 
     .overlay-msg, .modal-backdrop {
@@ -402,7 +443,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
       text-align: center;
     }
 
@@ -414,35 +455,36 @@
       background: var(--panel-solid);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 20px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
 
     .card h2, .card h3, .card p { margin: 0; }
-    .card p { color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .card p { color: var(--muted); font-size: 13px; line-height: 1.55; }
 
     .primary-btn {
       background: var(--accent);
       color: #051019;
       border: none;
       border-radius: 12px;
-      padding: 11px 16px;
+      padding: 10px 14px;
       font-weight: 800;
-      font-size: 14px;
+      font-size: 13.5px;
       cursor: pointer;
     }
 
     .secondary-btn {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.07);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 11px;
+      border-radius: 11px;
+      padding: 8px 8px;
       font-weight: 700;
-      font-size: 12px;
+      font-size: 11.5px;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .secondary-btn.active {
@@ -451,36 +493,74 @@
       color: #7dd3fc;
     }
 
-    .test-dots {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+    .ishihara-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       gap: 8px;
-      padding: 12px;
-      border-radius: 14px;
-      background: #1b2232;
     }
 
-    .test-dot {
-      height: 44px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    canvas#ishiharaCanvas {
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: #0b0f17;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .ishihara-meta {
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .ishihara-choices {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .choice-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 9px 6px;
+      font-size: 13px;
       font-weight: 800;
-      color: #fff;
+      cursor: pointer;
+    }
+
+    .choice-btn.correct {
+      background: rgba(34, 197, 94, 0.24);
+      border-color: var(--accent-2);
+      color: #86efac;
+    }
+
+    .choice-btn.wrong {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+
+    .ishihara-feedback {
+      min-height: 20px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
     }
 
     .row-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 
     .toast {
       position: fixed;
-      top: 68px;
+      top: 64px;
       left: 50%;
       transform: translateX(-50%);
       background: rgba(15, 23, 42, 0.94);
       border: 1px solid var(--border);
       color: #fff;
-      padding: 7px 14px;
+      padding: 6px 13px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
@@ -499,7 +579,9 @@
 
   <div class="crosshair active" id="crosshair"><div class="crosshair-ring"></div></div>
   <div class="split-line" id="splitLine"></div>
-  <div class="split-handle" id="splitHandle">⇄</div>
+  <div class="split-badge top-label" id="topSplitBadge">عادي</div>
+  <div class="split-badge bottom-label" id="bottomSplitBadge">فلتر العمى</div>
+  <div class="split-handle" id="splitHandle">⇅</div>
 
   <div class="top-bar" id="topBar">
     <div class="brand-badge"><span class="brand-dot"></span><span>K Lens</span></div>
@@ -524,35 +606,37 @@
   <div class="bottom-dock" id="bottomDock">
     <div class="quick-toggles">
       <button type="button" class="chip-btn active" id="crosshairBtn">🎯 المؤشر</button>
-      <button type="button" class="chip-btn" id="splitBtn">◧ مقارنة</button>
+      <button type="button" class="chip-btn" id="splitBtn">⇵ مقارنة</button>
       <button type="button" class="chip-btn" id="popToggleBtn">🎨 إبراز لون</button>
-      <button type="button" class="chip-btn" id="testBtn">🧪 اختبار سريع</button>
-      <button type="button" class="chip-btn" id="resetBtn">↺ إعادة ضبط</button>
+      <button type="button" class="chip-btn" id="testBtn">🧪 Ishihara</button>
+      <button type="button" class="chip-btn" id="resetBtn">↺ ضبط</button>
     </div>
 
     <div class="sheet">
       <div class="mode-pills" id="modePills">
         <button type="button" class="pill active" data-mode="normal">عادي</button>
-        <button type="button" class="pill" data-mode="protan">أحمر (Protan)</button>
-        <button type="button" class="pill" data-mode="deutan">أخضر (Deutan)</button>
-        <button type="button" class="pill" data-mode="tritan">أزرق (Tritan)</button>
+        <button type="button" class="pill" data-mode="protan">Protan</button>
+        <button type="button" class="pill" data-mode="deutan">Deutan</button>
+        <button type="button" class="pill" data-mode="tritan">Tritan</button>
       </div>
 
-      <div class="slider-row">
-        <span id="strengthLabel">الشدة</span>
-        <input type="range" id="strengthSlider" min="0" max="100" value="75" />
-        <span id="strengthValue">75%</span>
-      </div>
+      <div class="sliders-grid">
+        <div class="slider-box">
+          <span id="strengthLabel">الشدة</span>
+          <input type="range" id="strengthSlider" min="0" max="100" value="75" />
+          <span class="slider-val" id="strengthValue">75%</span>
+        </div>
 
-      <div class="slider-row">
-        <span id="zoomLabel">الزوم</span>
-        <input type="range" id="zoomSlider" min="100" max="300" step="5" value="100" />
-        <span id="zoomValue">1.0x</span>
-        <button type="button" class="zoom-preset-btn" id="zoomResetBtn">1x</button>
+        <div class="slider-box">
+          <span id="zoomLabel">زوم</span>
+          <input type="range" id="zoomSlider" min="100" max="300" step="5" value="100" />
+          <span class="slider-val" id="zoomValue">1.0x</span>
+          <button type="button" class="zoom-reset-btn" id="zoomResetBtn">1x</button>
+        </div>
       </div>
 
       <div class="pop-row" id="popRow">
-        <span id="popLabel" style="font-size:12px;color:var(--muted);">إبراز:</span>
+        <span id="popLabel" style="font-size:11.5px;color:var(--muted);">إبراز:</span>
         <div class="pop-colors" id="popColors"></div>
       </div>
 
@@ -575,14 +659,16 @@
 
   <div class="modal-backdrop" id="testModal">
     <div class="card">
-      <h3 id="testTitle">فحص سريع للألوان</h3>
-      <p id="testDesc">غيّر الأوضاع اللونية والشدة من الأسفل وراقب وضوح الفروق بين الدوائر التالية:</p>
-      <div class="test-dots">
-        <div class="test-dot" style="background:#ef4444;">أحمر</div>
-        <div class="test-dot" style="background:#22c55e;">أخضر</div>
-        <div class="test-dot" style="background:#3b82f6;">أزرق</div>
+      <h3 id="testTitle">اختبار Ishihara التفاعلي</h3>
+      <p id="testDesc">ما الرقم الذي تراه وسط النقاط الملونة؟ (للمعاينة السريعة وليس تشخيصاً طبياً)</p>
+      <div class="ishihara-wrap">
+        <canvas id="ishiharaCanvas" width="220" height="220"></canvas>
+        <div class="ishihara-meta" id="ishiharaMeta">اللوحة 1 / 4</div>
       </div>
+      <div class="ishihara-choices" id="ishiharaChoices"></div>
+      <div class="ishihara-feedback" id="ishiharaFeedback"></div>
       <div class="row-btns">
+        <button type="button" class="secondary-btn" id="nextPlateBtn" style="flex:1;">اللوحة التالية</button>
         <button type="button" class="primary-btn" id="closeTestBtn" style="flex:1;">إغلاق</button>
       </div>
     </div>
@@ -594,8 +680,49 @@
       const canvas = document.getElementById("viewCanvas");
       const ctx = canvas.getContext("2d", { willReadFrequently: true });
 
-      const workCanvas = document.createElement("canvas");
-      const workCtx = workCanvas.getContext("2d", { willReadFrequently: true });
+      const normalCanvas = document.createElement("canvas");
+      const normalCtx = normalCanvas.getContext("2d", { willReadFrequently: true });
+
+      const filteredCanvas = document.createElement("canvas");
+      const filteredCtx = filteredCanvas.getContext("2d", { willReadFrequently: true });
+
+      const ishiharaCanvas = document.getElementById("ishiharaCanvas");
+      const ishiharaCtx = ishiharaCanvas.getContext("2d");
+
+      const ISHIHARA_PLATES = [
+        {
+          digit: "12",
+          options: ["12", "8", "29", "لا شيء"],
+          bg: ["#83a878", "#96b889", "#729868", "#a4c496"],
+          fg: ["#e06448", "#d44d35", "#e87c62", "#c8402a"],
+          arHint: "لوحة تحكم أساسية (الرقم 12)",
+          enHint: "Control plate (Digit 12)"
+        },
+        {
+          digit: "8",
+          options: ["8", "3", "5", "6"],
+          bg: ["#87a879", "#779969", "#9ab98b", "#68895b"],
+          fg: ["#de5b45", "#cf4833", "#e6735c", "#be3a27"],
+          arHint: "فحص التمييز الأحمر-الأخضر (الرقم 8)",
+          enHint: "Red-Green check (Digit 8)"
+        },
+        {
+          digit: "29",
+          options: ["29", "70", "21", "74"],
+          bg: ["#7da372", "#8fb283", "#6b9162", "#9ec091"],
+          fg: ["#e26243", "#d14b2f", "#ec7b5e", "#c23c24"],
+          arHint: "فحص الأرقام المتداخلة (الرقم 29)",
+          enHint: "Embedded number check (Digit 29)"
+        },
+        {
+          digit: "74",
+          options: ["74", "21", "47", "17"],
+          bg: ["#85a677", "#749667", "#97b788", "#658659"],
+          fg: ["#dc5942", "#cb452e", "#e57058", "#b93824"],
+          arHint: "فحص التباين اللوني (الرقم 74)",
+          enHint: "Chromatic contrast check (Digit 74)"
+        }
+      ];
 
       const state = {
         lang: "ar",
@@ -614,7 +741,9 @@
         frozen: false,
         stream: null,
         lastSpoken: "",
-        lastSpeakTime: 0
+        lastSpeakTime: 0,
+        plateIndex: 0,
+        plateAnswered: false
       };
 
       const POP_PALETTE = [
@@ -633,18 +762,20 @@
           langBtn: "EN",
           centerSub: "المركز • اضغط للنطق",
           crosshair: "🎯 المؤشر",
-          split: "◧ مقارنة",
+          split: "⇵ مقارنة",
+          topLabel: "عادي",
+          bottomLabel: "فلتر العمى",
           pop: "🎨 إبراز لون",
-          test: "🧪 اختبار سريع",
-          reset: "↺ إعادة ضبط",
+          test: "🧪 Ishihara",
+          reset: "↺ ضبط",
           modes: {
             normal: "عادي",
-            protan: "أحمر (Protan)",
-            deutan: "أخضر (Deutan)",
-            tritan: "أزرق (Tritan)"
+            protan: "Protan",
+            deutan: "Deutan",
+            tritan: "Tritan"
           },
           strength: "الشدة",
-          zoom: "الزوم",
+          zoom: "زوم",
           popLabel: "إبراز:",
           selfie: "🤳 سيلفي",
           switchCam: "🔄 تبديل",
@@ -652,9 +783,13 @@
           camTitle: "تشغيل كاميرا K Lens",
           camDesc: "اسمح بالوصول إلى الكاميرا لمعاينة الألوان مباشرة وتحديد أسماء الألوان في الوقت الفعلي.",
           startCam: "تشغيل الكاميرا",
-          testTitle: "فحص سريع للألوان",
-          testDesc: "غيّر الأوضاع اللونية والشدة من الأسفل وراقب وضوح الفروق بين الدوائر التالية:",
+          testTitle: "اختبار Ishihara التفاعلي",
+          testDesc: "ما الرقم الذي تراه وسط النقاط الملونة؟ (للمعاينة السريعة وليس تشخيصاً طبياً)",
+          nextPlate: "اللوحة التالية",
           close: "إغلاق",
+          plateOf: (i, total) => `اللوحة ${i + 1} / ${total}`,
+          correctMsg: (ans) => `إجابة صحيحة: الرقم ${ans}`,
+          wrongMsg: (ans) => `الرقم الظاهر هو ${ans} — جرّب تغيير وضع أو شدة الفلتر بالأسفل.`,
           frozenMsg: "تم تجميد الصورة",
           liveMsg: "عادت الكاميرا المباشرة",
           savedMsg: "تم حفظ اللقطة",
@@ -668,28 +803,34 @@
           langBtn: "AR",
           centerSub: "Center • Tap to speak",
           crosshair: "🎯 Target",
-          split: "◧ Split",
+          split: "⇵ Compare",
+          topLabel: "Normal",
+          bottomLabel: "Blind Filter",
           pop: "🎨 Color Pop",
-          test: "🧪 Quick Test",
+          test: "🧪 Ishihara",
           reset: "↺ Reset",
           modes: {
             normal: "Normal",
-            protan: "Protan (Red)",
-            deutan: "Deutan (Green)",
-            tritan: "Tritan (Blue)"
+            protan: "Protan",
+            deutan: "Deutan",
+            tritan: "Tritan"
           },
-          strength: "Strength",
+          strength: "Amt",
           zoom: "Zoom",
-          popLabel: "Highlight:",
+          popLabel: "Pop:",
           selfie: "🤳 Selfie",
           switchCam: "🔄 Flip",
           save: "💾 Save",
           camTitle: "Enable K Lens Camera",
           camDesc: "Allow camera access for live color assistance and real-time color naming.",
           startCam: "Enable Camera",
-          testTitle: "Quick Color Check",
-          testDesc: "Adjust color modes and strength below and compare visibility across the circles:",
+          testTitle: "Interactive Ishihara Check",
+          testDesc: "Which number do you see inside the dots? (Quick preview only, not a medical diagnosis)",
+          nextPlate: "Next Plate",
           close: "Close",
+          plateOf: (i, total) => `Plate ${i + 1} / ${total}`,
+          correctMsg: (ans) => `Correct: Digit ${ans}`,
+          wrongMsg: (ans) => `Target digit is ${ans} — try adjusting filter mode or strength below.`,
           frozenMsg: "Frame frozen",
           liveMsg: "Live camera resumed",
           savedMsg: "Snapshot saved",
@@ -703,6 +844,8 @@
       const el = {
         crosshair: document.getElementById("crosshair"),
         splitLine: document.getElementById("splitLine"),
+        topSplitBadge: document.getElementById("topSplitBadge"),
+        bottomSplitBadge: document.getElementById("bottomSplitBadge"),
         splitHandle: document.getElementById("splitHandle"),
         colorReadout: document.getElementById("colorReadout"),
         swatch: document.getElementById("swatch"),
@@ -739,6 +882,10 @@
         testModal: document.getElementById("testModal"),
         testTitle: document.getElementById("testTitle"),
         testDesc: document.getElementById("testDesc"),
+        ishiharaMeta: document.getElementById("ishiharaMeta"),
+        ishiharaChoices: document.getElementById("ishiharaChoices"),
+        ishiharaFeedback: document.getElementById("ishiharaFeedback"),
+        nextPlateBtn: document.getElementById("nextPlateBtn"),
         closeTestBtn: document.getElementById("closeTestBtn")
       };
 
@@ -747,6 +894,99 @@
         el.toast.classList.add("show");
         clearTimeout(showToast._t);
         showToast._t = setTimeout(() => el.toast.classList.remove("show"), 1700);
+      }
+
+      function renderIshiharaPlate() {
+        const plate = ISHIHARA_PLATES[state.plateIndex % ISHIHARA_PLATES.length];
+        const t = UI_TEXT[state.lang];
+        state.plateAnswered = false;
+        el.ishiharaFeedback.textContent = "";
+        el.ishiharaMeta.textContent = `${t.plateOf(state.plateIndex, ISHIHARA_PLATES.length)} • ${state.lang === "ar" ? plate.arHint : plate.enHint}`;
+
+        const size = ishiharaCanvas.width;
+        const cx = size / 2;
+        const cy = size / 2;
+        const outerR = size * 0.47;
+
+        const maskCanvas = document.createElement("canvas");
+        maskCanvas.width = size;
+        maskCanvas.height = size;
+        const mCtx = maskCanvas.getContext("2d");
+        mCtx.clearRect(0, 0, size, size);
+        mCtx.fillStyle = "#fff";
+        mCtx.textAlign = "center";
+        mCtx.textBaseline = "middle";
+        mCtx.font = plate.digit.length === 1 ? "900 108px system-ui, sans-serif" : "900 84px system-ui, sans-serif";
+        mCtx.fillText(plate.digit, cx, cy + 3);
+        const maskData = mCtx.getImageData(0, 0, size, size).data;
+
+        ishiharaCtx.clearRect(0, 0, size, size);
+        ishiharaCtx.save();
+        ishiharaCtx.beginPath();
+        ishiharaCtx.arc(cx, cy, outerR, 0, Math.PI * 2);
+        ishiharaCtx.clip();
+        ishiharaCtx.fillStyle = "#101622";
+        ishiharaCtx.fillRect(0, 0, size, size);
+
+        const dots = [];
+        let seed = (state.plateIndex + 1) * 9301 + 49297;
+        const rand = () => {
+          seed = (seed * 1664525 + 1013904223) % 4294967296;
+          return seed / 4294967296;
+        };
+
+        for (let attempt = 0; attempt < 950 && dots.length < 340; attempt++) {
+          const angle = rand() * Math.PI * 2;
+          const dist = Math.sqrt(rand()) * (outerR - 8);
+          const x = cx + Math.cos(angle) * dist;
+          const y = cy + Math.sin(angle) * dist;
+          const r = 3.5 + rand() * 5.2;
+
+          let overlaps = false;
+          for (let j = 0; j < dots.length; j++) {
+            const dx = x - dots[j].x;
+            const dy = y - dots[j].y;
+            const minSep = r + dots[j].r + 1.2;
+            if (dx * dx + dy * dy < minSep * minSep) {
+              overlaps = true;
+              break;
+            }
+          }
+          if (overlaps) continue;
+
+          dots.push({ x, y, r });
+          const ix = Math.max(0, Math.min(size - 1, x | 0));
+          const iy = Math.max(0, Math.min(size - 1, y | 0));
+          const isDigit = maskData[(iy * size + ix) * 4 + 3] > 110;
+          const palette = isDigit ? plate.fg : plate.bg;
+          ishiharaCtx.fillStyle = palette[(attempt + dots.length) % palette.length];
+          ishiharaCtx.beginPath();
+          ishiharaCtx.arc(x, y, r, 0, Math.PI * 2);
+          ishiharaCtx.fill();
+        }
+
+        ishiharaCtx.restore();
+
+        el.ishiharaChoices.innerHTML = "";
+        plate.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.textContent = opt;
+          btn.addEventListener("click", () => {
+            if (state.plateAnswered) return;
+            state.plateAnswered = true;
+            const isCorrect = opt === plate.digit;
+            btn.classList.add(isCorrect ? "correct" : "wrong");
+            if (!isCorrect) {
+              el.ishiharaChoices.querySelectorAll(".choice-btn").forEach((b) => {
+                if (b.textContent === plate.digit) b.classList.add("correct");
+              });
+            }
+            el.ishiharaFeedback.textContent = isCorrect ? t.correctMsg(plate.digit) : t.wrongMsg(plate.digit);
+          });
+          el.ishiharaChoices.appendChild(btn);
+        });
       }
 
       function setZoom(nextZoom) {
@@ -827,25 +1067,26 @@
         return h >= minH && h <= maxH;
       }
 
-      function transformPixel(r, g, b) {
+      function transformPixel(r, g, b, useBlindFilter) {
         const k = state.strength;
         let nr = r, ng = g, nb = b;
+        const activeMode = useBlindFilter && state.mode === "normal" ? "deutan" : state.mode;
 
-        if (state.mode === "protan") {
+        if (activeMode === "protan") {
           const tr = 0.567 * r + 0.433 * g;
           const tg = 0.558 * r + 0.442 * g;
           const tb = 0.242 * g + 0.758 * b;
           nr = r + (tr - r) * k;
           ng = g + (tg - g) * k;
           nb = b + (tb - b) * k;
-        } else if (state.mode === "deutan") {
+        } else if (activeMode === "deutan") {
           const tr = 0.625 * r + 0.375 * g;
           const tg = 0.700 * r + 0.300 * g;
           const tb = 0.300 * g + 0.700 * b;
           nr = r + (tr - r) * k;
           ng = g + (tg - g) * k;
           nb = b + (tb - b) * k;
-        } else if (state.mode === "tritan") {
+        } else if (activeMode === "tritan") {
           const tr = 0.950 * r + 0.050 * g;
           const tg = 0.433 * g + 0.567 * b;
           const tb = 0.475 * g + 0.525 * b;
@@ -898,6 +1139,8 @@
         el.colorSub.textContent = t.centerSub;
         el.crosshairBtn.textContent = t.crosshair;
         el.splitBtn.textContent = t.split;
+        el.topSplitBadge.textContent = t.topLabel;
+        el.bottomSplitBadge.textContent = t.bottomLabel;
         el.popToggleBtn.textContent = t.pop;
         el.testBtn.textContent = t.test;
         el.resetBtn.textContent = t.reset;
@@ -912,6 +1155,7 @@
         el.startCamBtn.textContent = t.startCam;
         el.testTitle.textContent = t.testTitle;
         el.testDesc.textContent = t.testDesc;
+        el.nextPlateBtn.textContent = t.nextPlate;
         el.closeTestBtn.textContent = t.close;
 
         el.modePills.querySelectorAll(".pill").forEach((pill) => {
@@ -921,13 +1165,17 @@
 
         buildPopPalette();
         syncCameraUI();
+        if (el.testModal.classList.contains("active")) renderIshiharaPlate();
       }
 
       function updateSplitVisuals() {
-        const xPx = window.innerWidth * state.splitRatio;
-        el.splitLine.style.left = `${xPx}px`;
-        el.splitHandle.style.left = `${xPx}px`;
+        const yPx = window.innerHeight * state.splitRatio;
+        document.documentElement.style.setProperty("--split-y", `${yPx}px`);
+        el.splitLine.style.top = `${yPx}px`;
+        el.splitHandle.style.top = `${yPx}px`;
         el.splitLine.classList.toggle("active", state.split);
+        el.topSplitBadge.classList.toggle("active", state.split);
+        el.bottomSplitBadge.classList.toggle("active", state.split);
         el.splitHandle.classList.toggle("active", state.split);
       }
 
@@ -978,15 +1226,15 @@
         targetCtx.drawImage(video, sx, sy, cropW, cropH, dx, dy, dw, dh);
       }
 
-      function drawSourceToWork(targetW, targetH, vw, vh) {
+      function drawSourceToBuffer(targetCtx, targetW, targetH, vw, vh) {
         const isSelfie = state.facingMode === "user";
-        workCtx.save();
+        targetCtx.save();
         if (isSelfie) {
-          workCtx.translate(targetW, 0);
-          workCtx.scale(-1, 1);
+          targetCtx.translate(targetW, 0);
+          targetCtx.scale(-1, 1);
         }
-        drawZoomedVideo(workCtx, vw, vh, targetW, targetH, 0, 0);
-        workCtx.restore();
+        drawZoomedVideo(targetCtx, vw, vh, targetW, targetH, 0, 0);
+        targetCtx.restore();
       }
 
       function renderFrame() {
@@ -998,42 +1246,27 @@
         const targetW = 360;
         const targetH = Math.max(180, Math.round((vh / vw) * targetW));
 
-        if (workCanvas.width !== targetW || workCanvas.height !== targetH) {
-          workCanvas.width = targetW;
-          workCanvas.height = targetH;
+        if (normalCanvas.width !== targetW || normalCanvas.height !== targetH) {
+          normalCanvas.width = targetW;
+          normalCanvas.height = targetH;
+          filteredCanvas.width = targetW;
+          filteredCanvas.height = targetH;
         }
 
-        drawSourceToWork(targetW, targetH, vw, vh);
-        const img = workCtx.getImageData(0, 0, targetW, targetH);
-        const data = img.data;
+        drawSourceToBuffer(normalCtx, targetW, targetH, vw, vh);
+        const baseImg = normalCtx.getImageData(0, 0, targetW, targetH);
 
         const cx = (targetW / 2) | 0;
         const cy = (targetH / 2) | 0;
         const idxCenter = (cy * targetW + cx) * 4;
-        const rawR = data[idxCenter];
-        const rawG = data[idxCenter + 1];
-        const rawB = data[idxCenter + 2];
+        const rawR = baseImg.data[idxCenter];
+        const rawG = baseImg.data[idxCenter + 1];
+        const rawB = baseImg.data[idxCenter + 2];
 
         const detected = classifyColor(rawR, rawG, rawB);
         el.swatch.style.background = `rgb(${rawR}, ${rawG}, ${rawB})`;
         el.colorName.textContent = detected.name;
         speakColor(detected.name);
-
-        const splitCol = state.split ? Math.round(targetW * state.splitRatio) : targetW;
-
-        for (let y = 0; y < targetH; y++) {
-          const rowOffset = y * targetW * 4;
-          for (let x = 0; x < targetW; x++) {
-            if (state.split && x < splitCol) continue;
-            const p = rowOffset + x * 4;
-            const [tr, tg, tb] = transformPixel(data[p], data[p + 1], data[p + 2]);
-            data[p] = tr;
-            data[p + 1] = tg;
-            data[p + 2] = tb;
-          }
-        }
-
-        workCtx.putImageData(img, 0, 0);
 
         const cw = canvas.width;
         const ch = canvas.height;
@@ -1044,23 +1277,46 @@
         const dy = (ch - dh) / 2;
 
         ctx.clearRect(0, 0, cw, ch);
-        ctx.drawImage(workCanvas, dx, dy, dw, dh);
 
-        if (state.split) {
-          const splitScreenX = cw * state.splitRatio;
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(0, 0, splitScreenX, ch);
-          ctx.clip();
-          if (state.facingMode === "user") {
-            ctx.translate(dx + dw, dy);
-            ctx.scale(-1, 1);
-            drawZoomedVideo(ctx, vw, vh, dw, dh, 0, 0);
-          } else {
-            drawZoomedVideo(ctx, vw, vh, dw, dh, dx, dy);
+        if (!state.split) {
+          const singleImg = normalCtx.createImageData(targetW, targetH);
+          for (let i = 0; i < baseImg.data.length; i += 4) {
+            const [tr, tg, tb] = transformPixel(baseImg.data[i], baseImg.data[i + 1], baseImg.data[i + 2], false);
+            singleImg.data[i] = tr;
+            singleImg.data[i + 1] = tg;
+            singleImg.data[i + 2] = tb;
+            singleImg.data[i + 3] = 255;
           }
-          ctx.restore();
+          filteredCtx.putImageData(singleImg, 0, 0);
+          ctx.drawImage(filteredCanvas, dx, dy, dw, dh);
+          return;
         }
+
+        const blindImg = filteredCtx.createImageData(targetW, targetH);
+        for (let i = 0; i < baseImg.data.length; i += 4) {
+          const [tr, tg, tb] = transformPixel(baseImg.data[i], baseImg.data[i + 1], baseImg.data[i + 2], true);
+          blindImg.data[i] = tr;
+          blindImg.data[i + 1] = tg;
+          blindImg.data[i + 2] = tb;
+          blindImg.data[i + 3] = 255;
+        }
+        filteredCtx.putImageData(blindImg, 0, 0);
+
+        const splitScreenY = ch * state.splitRatio;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, cw, splitScreenY);
+        ctx.clip();
+        ctx.drawImage(normalCanvas, dx, dy, dw, dh);
+        ctx.restore();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, splitScreenY, cw, ch - splitScreenY);
+        ctx.clip();
+        ctx.drawImage(filteredCanvas, dx, dy, dw, dh);
+        ctx.restore();
       }
 
       let draggingSplit = false;
@@ -1195,6 +1451,89 @@
         } catch (_) {}
       });
 
+      el.testBtn.addEventListener("click", () => {
+        renderIshiharaPlate();
+        el.testModal.classList.add("active");
+      });
+
+      el.nextPlateBtn.addEventListener("click", () => {
+        state.plateIndex = (state.plateIndex + 1) % ISHIHARA_PLATES.length;
+        renderIshiharaPlate();
+      });
+
+      el.closeTestBtn.addEventListener("click", () => el.testModal.classList.remove("active"));
+
+      el.resetBtn.addEventListener("click", () => {
+        state.mode = "normal";
+        state.strength = 0.75;
+        state.crosshair = true;
+        state.split = false;
+        state.splitRatio = 0.5;
+        state.popEnabled = false;
+        state.popColor = null;
+        state.showText = true;
+        state.frozen = false;
+        setZoom(1.0);
+        setHudHidden(false);
+
+        el.strengthSlider.value = 75;
+        el.strengthValue.textContent = "75%";
+        el.freezeBtn.textContent = "⏸";
+        el.crosshair.classList.add("active");
+        el.crosshairBtn.classList.add("active");
+        el.splitBtn.classList.remove("active");
+        el.popToggleBtn.classList.remove("active");
+        el.popRow.classList.remove("active");
+        el.textToggleBtn.classList.add("active");
+        el.colorReadout.classList.remove("hidden");
+        el.modePills.querySelectorAll(".pill").forEach((p) => {
+          p.classList.toggle("active", p.dataset.mode === "normal");
+        });
+        updateSplitVisuals();
+        buildPopPalette();
+        showToast(UI_TEXT[state.lang].resetMsg);
+      });
+
+      function setSplitFromClientY(clientY) {
+        const ratio = clientY / Math.max(1, window.innerHeight);
+        state.splitRatio = Math.max(0.15, Math.min(0.85, ratio));
+        updateSplitVisuals();
+      }
+
+      el.splitHandle.addEventListener("pointerdown", (e) => {
+        draggingSplit = true;
+        el.splitHandle.setPointerCapture(e.pointerId);
+      });
+
+      el.splitHandle.addEventListener("pointermove", (e) => {
+        if (draggingSplit) setSplitFromClientY(e.clientY);
+      });
+
+      el.splitHandle.addEventListener("pointerup", () => {
+        draggingSplit = false;
+      });
+
+      el.startCamBtn.addEventListener("click", () => startCamera(false));
+      window.addEventListener("resize", resizeCanvas);
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("sw.js").catch(() => {});
+        });
+      }
+
+      resizeCanvas();
+      applyLanguage();
+      setZoom(1.0);
+      startCamera(false);
+      requestAnimationFrame(renderFrame);
+    })();
+  </script>
+</body>
+</html>[state.lang].savedMsg);
+        } catch (_) {}
+      });
+
       el.testBtn.addEventListener("click", () => el.testModal.classList.add("active"));
       el.closeTestBtn.addEventListener("click", () => el.testModal.classList.remove("active"));
 
@@ -1229,9 +1568,9 @@
         showToast(UI_TEXT[state.lang].resetMsg);
       });
 
-      function setSplitFromClientX(clientX) {
-        const ratio = clientX / Math.max(1, window.innerWidth);
-        state.splitRatio = Math.max(0.1, Math.min(0.9, ratio));
+      function setSplitFromClientY(clientY) {
+        const ratio = clientY / Math.max(1, window.innerHeight);
+        state.splitRatio = Math.max(0.15, Math.min(0.85, ratio));
         updateSplitVisuals();
       }
 
@@ -1241,7 +1580,7 @@
       });
 
       el.splitHandle.addEventListener("pointermove", (e) => {
-        if (draggingSplit) setSplitFromClientX(e.clientX);
+        if (draggingSplit) setSplitFromClientY(e.clientY);
       });
 
       el.splitHandle.addEventListener("pointerup", () => {
