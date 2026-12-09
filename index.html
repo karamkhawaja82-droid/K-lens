@@ -237,7 +237,10 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
     }
+
+    .icon-btn:active { transform: scale(0.94); }
 
     .icon-btn.active {
       background: rgba(56, 189, 248, 0.22);
@@ -252,19 +255,27 @@
       right: 12px;
       max-width: 390px;
       margin-inline-start: auto;
-      background: rgba(15, 20, 31, 0.96);
+      background: rgba(15, 20, 31, 0.97);
       backdrop-filter: blur(18px);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 12px;
       z-index: 30;
-      display: none;
+      display: flex;
       flex-direction: column;
       gap: 10px;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      transform: translateY(-10px) scale(0.98);
+      pointer-events: none;
+      transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .menu-drawer.open { display: flex; }
+    .menu-drawer.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
 
     .menu-section {
       background: rgba(255, 255, 255, 0.03);
@@ -315,11 +326,23 @@
     }
 
     .sim-emojis {
-      display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      text-align: center;
-      font-size: 16px;
-      line-height: 1.3;
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 4px 2px;
+      font-size: 17px;
+      line-height: 1.4;
+      letter-spacing: 0;
+    }
+
+    .sim-emojis span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
     }
 
     canvas#daltonGrid {
@@ -715,7 +738,10 @@
         <button type="button" class="sim-pill" data-sim="deutan">Deuteranopia</button>
         <button type="button" class="sim-pill" data-sim="tritan">Tritanopia</button>
       </div>
-      <div class="sim-emojis">🐟🍇🍒🍊🍋🍐🍀🐋</div>
+      <div class="sim-emojis">
+        <span>🐟</span><span>🍇</span><span>🍒</span><span>🍊</span>
+        <span>🍋</span><span>🍐</span><span>🍀</span><span>🐋</span>
+      </div>
       <canvas id="daltonGrid" width="320" height="132"></canvas>
     </div>
 
@@ -1179,7 +1205,10 @@
       function setHudHidden(hidden) {
         state.hudHidden = Boolean(hidden);
         document.body.classList.toggle("hud-hidden", state.hudHidden);
-        if (state.hudHidden) el.menuDrawer.classList.remove("open");
+        if (state.hudHidden) {
+          el.menuDrawer.classList.remove("open");
+          el.menuBtn.classList.remove("active");
+        }
       }
 
       function syncSourceButtons() {
@@ -1470,6 +1499,22 @@
         return true;
       }
 
+      function drawPaneCover(srcCanvas, paneX, paneY, paneW, paneH, srcW, srcH) {
+        if (paneW <= 0 || paneH <= 0) return;
+        const scale = Math.max(paneW / srcW, paneH / srcH);
+        const dw = srcW * scale;
+        const dh = srcH * scale;
+        const dx = paneX + (paneW - dw) / 2;
+        const dy = paneY + (paneH - dh) / 2;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(paneX, paneY, paneW, paneH);
+        ctx.clip();
+        ctx.drawImage(srcCanvas, dx, dy, dw, dh);
+        ctx.restore();
+      }
+
       function renderFrame() {
         requestAnimationFrame(renderFrame);
         if (state.frozen) return;
@@ -1506,12 +1551,6 @@
 
         const cw = canvas.width;
         const ch = canvas.height;
-        const scale = Math.max(cw / targetW, ch / targetH);
-        const dw = targetW * scale;
-        const dh = targetH * scale;
-        const dx = (cw - dw) / 2;
-        const dy = (ch - dh) / 2;
-
         ctx.clearRect(0, 0, cw, ch);
 
         if (!state.split) {
@@ -1524,7 +1563,7 @@
             singleImg.data[i + 3] = 255;
           }
           filteredCtx.putImageData(singleImg, 0, 0);
-          ctx.drawImage(filteredCanvas, dx, dy, dw, dh);
+          drawPaneCover(filteredCanvas, 0, 0, cw, ch, targetW, targetH);
           return;
         }
 
@@ -1538,21 +1577,9 @@
         }
         filteredCtx.putImageData(blindImg, 0, 0);
 
-        const splitScreenY = ch * state.splitRatio;
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(0, 0, cw, splitScreenY);
-        ctx.clip();
-        ctx.drawImage(normalCanvas, dx, dy, dw, dh);
-        ctx.restore();
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(0, splitScreenY, cw, ch - splitScreenY);
-        ctx.clip();
-        ctx.drawImage(filteredCanvas, dx, dy, dw, dh);
-        ctx.restore();
+        const splitScreenY = Math.round(ch * state.splitRatio);
+        drawPaneCover(normalCanvas, 0, 0, cw, splitScreenY, targetW, targetH);
+        drawPaneCover(filteredCanvas, 0, splitScreenY, cw, ch - splitScreenY, targetW, targetH);
       }
 
       let draggingSplit = false;
