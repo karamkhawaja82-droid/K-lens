@@ -1,0 +1,8 @@
+{
+  "name": "K Lens",
+  "short_name": "K Lens",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090b10",
+  "theme_color": "#090b10"
+}
