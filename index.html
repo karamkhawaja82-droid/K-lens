@@ -347,7 +347,7 @@
 
     canvas#daltonGrid {
       width: 100%;
-      height: 132px;
+      height: 120px;
       border-radius: 10px;
       background: #090d16;
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -671,10 +671,11 @@
     }
 
     .ishihara-feedback {
-      min-height: 20px;
+      min-height: 24px;
       font-size: 12.5px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--text);
+      line-height: 1.4;
     }
 
     .row-btns { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -742,7 +743,7 @@
         <span>🐟</span><span>🍇</span><span>🍒</span><span>🍊</span>
         <span>🍋</span><span>🍐</span><span>🍀</span><span>🐋</span>
       </div>
-      <canvas id="daltonGrid" width="320" height="132"></canvas>
+      <canvas id="daltonGrid" width="320" height="120"></canvas>
     </div>
 
     <div class="menu-tools-grid">
@@ -810,16 +811,16 @@
 
   <div class="modal-backdrop" id="testModal">
     <div class="card">
-      <h3 id="testTitle">🧪 Ishihara</h3>
-      <p id="testDesc">👁️ → 🔢</p>
+      <h3 id="testTitle">🧪 A–Z</h3>
+      <p id="testDesc">👁️ → 🔤</p>
       <div class="ishihara-wrap">
         <canvas id="ishiharaCanvas" width="216" height="216"></canvas>
-        <div class="ishihara-meta" id="ishiharaMeta">1 / 4</div>
+        <div class="ishihara-meta" id="ishiharaMeta">1 / 8</div>
       </div>
       <div class="ishihara-choices" id="ishiharaChoices"></div>
       <div class="ishihara-feedback" id="ishiharaFeedback"></div>
       <div class="row-btns">
-        <button type="button" class="secondary-btn" id="nextPlateBtn" style="flex:1;" title="اللوحة التالية">⏭</button>
+        <button type="button" class="secondary-btn" id="nextPlateBtn" style="flex:1;" title="التالي">⏭</button>
         <button type="button" class="primary-btn" id="closeTestBtn" style="flex:1;" title="إغلاق">✕</button>
       </div>
     </div>
@@ -844,36 +845,18 @@
       const daltonGrid = document.getElementById("daltonGrid");
       const daltonCtx = daltonGrid.getContext("2d");
 
-      const ISHIHARA_PLATES = [
-        {
-          digit: "12",
-          options: ["12", "8", "29", "مش شايف إشي"],
-          enOptions: ["12", "8", "29", "Nothing"],
-          bg: ["#86a979", "#98ba8a", "#749867", "#a5c597"],
-          fg: ["#e35d42", "#d3482d", "#ec7459", "#c2391f"]
-        },
-        {
-          digit: "8",
-          options: ["8", "3", "5", "مش شايف إشي"],
-          enOptions: ["8", "3", "5", "Nothing"],
-          bg: ["#88ab7b", "#779a6a", "#9ab98b", "#668859"],
-          fg: ["#e0573e", "#ce442b", "#e86e56", "#bc351d"]
-        },
-        {
-          digit: "29",
-          options: ["29", "70", "74", "مش شايف إشي"],
-          enOptions: ["29", "70", "74", "Nothing"],
-          bg: ["#7fa474", "#91b384", "#6d9262", "#a0c193"],
-          fg: ["#e45e40", "#d2492c", "#ed765a", "#c03a1e"]
-        },
-        {
-          digit: "74",
-          options: ["74", "21", "47", "مش شايف إشي"],
-          enOptions: ["74", "21", "47", "Nothing"],
-          bg: ["#86a878", "#759768", "#98b889", "#658657"],
-          fg: ["#df563d", "#cd432a", "#e76d55", "#bb341c"]
-        }
+      const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+      const LETTER_PLATE_SETS = [
+        { bg: ["#86a979", "#98ba8a", "#749867", "#a5c597"], fg: ["#e35d42", "#d3482d", "#ec7459", "#c2391f"], hint: "rg" },
+        { bg: ["#88ab7b", "#779a6a", "#9ab98b", "#668859"], fg: ["#e0573e", "#ce442b", "#e86e56", "#bc351d"], hint: "rg" },
+        { bg: ["#7fa474", "#91b384", "#6d9262", "#a0c193"], fg: ["#e45e40", "#d2492c", "#ed765a", "#c03a1e"], hint: "rg" },
+        { bg: ["#95a66e", "#a5b57e", "#84965e", "#b4c38d"], fg: ["#d95338", "#c84326", "#e4684f", "#b63419"], hint: "protan" },
+        { bg: ["#84a876", "#95b887", "#739865", "#a3c496"], fg: ["#7ec850", "#6ab83b", "#92d666", "#5aa62b"], hint: "deutan" },
+        { bg: ["#6f8fa8", "#81a0b8", "#5e7e97", "#92b0c7"], fg: ["#e6c238", "#d6b026", "#f2cf4c", "#c49f16"], hint: "tritan" },
+        { bg: ["#7b95ad", "#8ca6be", "#69849c", "#9db6cc"], fg: ["#e5bd35", "#d4ab22", "#f0cb48", "#c29914"], hint: "tritan" },
+        { bg: ["#8ca16c", "#9db17d", "#7b915c", "#acc08c"], fg: ["#d66238", "#c45127", "#e2754d", "#b24219"], hint: "rg" }
       ];
+      const EXAM_TOTAL = 8;
 
       const state = {
         lang: "ar",
@@ -898,8 +881,10 @@
         candidateColor: null,
         candidateHits: 0,
         lastSpokenTime: 0,
-        plateIndex: 0,
-        plateAnswered: false
+        examQueue: [],
+        examStep: 0,
+        plateAnswered: false,
+        examStats: { total: 0, missed: 0, rgHits: 0, tritanHits: 0 }
       };
 
       const POP_PALETTE = [
@@ -918,6 +903,7 @@
           langBtn: "EN",
           topLabel: "عادي",
           bottomLabel: "عمى",
+          noneChoice: "🚫",
           simHints: {
             protan: "Protanopia",
             deutan: "Deuteranopia",
@@ -932,6 +918,9 @@
           plateOf: (i, total) => `${i + 1} / ${total}`,
           correctMsg: (ans) => `✓ ${ans}`,
           wrongMsg: (ans) => `✕ → ${ans}`,
+          diagNormal: "Normal",
+          diagRG: "Protan / Deutan",
+          diagTritan: "Tritan",
           frozenMsg: "⏸",
           liveMsg: "▶",
           savedMsg: "💾 ✓",
@@ -948,6 +937,7 @@
           langBtn: "AR",
           topLabel: "Normal",
           bottomLabel: "Blind",
+          noneChoice: "🚫",
           simHints: {
             protan: "Protanopia",
             deutan: "Deuteranopia",
@@ -962,6 +952,9 @@
           plateOf: (i, total) => `${i + 1} / ${total}`,
           correctMsg: (ans) => `✓ ${ans}`,
           wrongMsg: (ans) => `✕ → ${ans}`,
+          diagNormal: "Normal",
+          diagRG: "Protan / Deutan",
+          diagTritan: "Tritan",
           frozenMsg: "⏸",
           liveMsg: "▶",
           savedMsg: "💾 ✓",
@@ -1097,12 +1090,52 @@
         el.simHint.textContent = UI_TEXT[state.lang].simHints[state.simType] || state.simType;
       }
 
+      function buildShuffledExam() {
+        const lettersCopy = [...ALPHABET];
+        for (let i = lettersCopy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [lettersCopy[i], lettersCopy[j]] = [lettersCopy[j], lettersCopy[i]];
+        }
+        const picked = lettersCopy.slice(0, EXAM_TOTAL);
+        state.examQueue = picked.map((letter, idx) => {
+          const set = LETTER_PLATE_SETS[idx % LETTER_PLATE_SETS.length];
+          const distractors = [];
+          while (distractors.length < 3) {
+            const candidate = ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
+            if (candidate !== letter && !distractors.includes(candidate)) distractors.push(candidate);
+          }
+          const options = [distractors[0], distractors[1], letter, UI_TEXT[state.lang].noneChoice];
+          for (let i = options.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [options[i], options[j]] = [options[j], options[i]];
+          }
+          return {
+            letter,
+            options,
+            bg: set.bg,
+            fg: set.fg,
+            hint: set.hint,
+            seed: Math.floor(Math.random() * 900000) + 100000
+          };
+        });
+        state.examStep = 0;
+        state.examStats = { total: 0, missed: 0, rgHits: 0, tritanHits: 0 };
+      }
+
+      function computeBlindDiagnosis() {
+        const t = UI_TEXT[state.lang];
+        if (state.examStats.missed === 0) return t.diagNormal;
+        if (state.examStats.tritanHits > state.examStats.rgHits) return t.diagTritan;
+        return t.diagRG;
+      }
+
       function renderIshiharaPlate() {
-        const plate = ISHIHARA_PLATES[state.plateIndex % ISHIHARA_PLATES.length];
+        if (!state.examQueue.length) buildShuffledExam();
+        const plate = state.examQueue[state.examStep % state.examQueue.length];
         const t = UI_TEXT[state.lang];
         state.plateAnswered = false;
         el.ishiharaFeedback.textContent = "";
-        el.ishiharaMeta.textContent = t.plateOf(state.plateIndex, ISHIHARA_PLATES.length);
+        el.ishiharaMeta.textContent = t.plateOf(state.examStep, state.examQueue.length);
 
         const size = ishiharaCanvas.width;
         const cx = size / 2;
@@ -1117,8 +1150,8 @@
         mCtx.fillStyle = "#fff";
         mCtx.textAlign = "center";
         mCtx.textBaseline = "middle";
-        mCtx.font = plate.digit.length === 1 ? "900 124px system-ui, sans-serif" : "900 98px system-ui, sans-serif";
-        mCtx.fillText(plate.digit, cx, cy + 4);
+        mCtx.font = "900 124px system-ui, sans-serif";
+        mCtx.fillText(plate.letter, cx, cy + 4);
         const maskData = mCtx.getImageData(0, 0, size, size).data;
 
         ishiharaCtx.clearRect(0, 0, size, size);
@@ -1130,13 +1163,13 @@
         ishiharaCtx.fillRect(0, 0, size, size);
 
         const dots = [];
-        let seed = (state.plateIndex + 1) * 7919 + 104729;
+        let seed = plate.seed;
         const rand = () => {
           seed = (seed * 1664525 + 1013904223) % 4294967296;
           return seed / 4294967296;
         };
 
-        for (let attempt = 0; attempt < 1300 && dots.length < 440; attempt++) {
+        for (let attempt = 0; attempt < 1400 && dots.length < 450; attempt++) {
           const angle = rand() * Math.PI * 2;
           const dist = Math.sqrt(rand()) * (outerR - 6);
           const x = cx + Math.cos(angle) * dist;
@@ -1158,8 +1191,8 @@
           dots.push({ x, y, r });
           const ix = Math.max(0, Math.min(size - 1, x | 0));
           const iy = Math.max(0, Math.min(size - 1, y | 0));
-          const isDigit = maskData[(iy * size + ix) * 4 + 3] > 105;
-          const palette = isDigit ? plate.fg : plate.bg;
+          const isLetter = maskData[(iy * size + ix) * 4 + 3] > 105;
+          const palette = isLetter ? plate.fg : plate.bg;
           ishiharaCtx.fillStyle = palette[(attempt + dots.length) % palette.length];
           ishiharaCtx.beginPath();
           ishiharaCtx.arc(x, y, r, 0, Math.PI * 2);
@@ -1168,10 +1201,9 @@
 
         ishiharaCtx.restore();
 
-        const choiceLabels = state.lang === "ar" ? plate.options : plate.enOptions;
         el.ishiharaChoices.innerHTML = "";
-        choiceLabels.forEach((opt, idx) => {
-          const isCorrectChoice = plate.options[idx] === plate.digit;
+        plate.options.forEach((opt) => {
+          const isCorrectChoice = opt === plate.letter;
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "choice-btn";
@@ -1179,13 +1211,20 @@
           btn.addEventListener("click", () => {
             if (state.plateAnswered) return;
             state.plateAnswered = true;
+            state.examStats.total++;
+            if (!isCorrectChoice) {
+              state.examStats.missed++;
+              if (plate.hint === "tritan") state.examStats.tritanHits++;
+              else state.examStats.rgHits++;
+            }
             btn.classList.add(isCorrectChoice ? "correct" : "wrong");
             if (!isCorrectChoice) {
-              el.ishiharaChoices.querySelectorAll(".choice-btn").forEach((b, bIdx) => {
-                if (plate.options[bIdx] === plate.digit) b.classList.add("correct");
+              el.ishiharaChoices.querySelectorAll(".choice-btn").forEach((b) => {
+                if (b.textContent === plate.letter) b.classList.add("correct");
               });
             }
-            el.ishiharaFeedback.textContent = isCorrectChoice ? t.correctMsg(plate.digit) : t.wrongMsg(plate.digit);
+            const baseMsg = isCorrectChoice ? t.correctMsg(plate.letter) : t.wrongMsg(plate.letter);
+            el.ishiharaFeedback.textContent = `${baseMsg} • ${computeBlindDiagnosis()}`;
           });
           el.ishiharaChoices.appendChild(btn);
         });
@@ -1645,6 +1684,7 @@
       el.menuExamBtn.addEventListener("click", () => {
         el.menuDrawer.classList.remove("open");
         el.menuBtn.classList.remove("active");
+        buildShuffledExam();
         renderIshiharaPlate();
         el.testModal.classList.add("active");
       });
@@ -1773,7 +1813,12 @@
       });
 
       el.nextPlateBtn.addEventListener("click", () => {
-        state.plateIndex = (state.plateIndex + 1) % ISHIHARA_PLATES.length;
+        if (!state.examQueue.length) buildShuffledExam();
+        if (state.examStep + 1 < state.examQueue.length) {
+          state.examStep++;
+        } else {
+          buildShuffledExam();
+        }
         renderIshiharaPlate();
       });
 
