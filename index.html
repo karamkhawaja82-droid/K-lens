@@ -51,6 +51,24 @@
       touch-action: none;
     }
 
+    .zoom-hud {
+      position: fixed;
+      top: 58px;
+      left: 12px;
+      z-index: 20;
+      background: rgba(12, 16, 26, 0.86);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      pointer-events: none;
+      display: none;
+    }
+
+    .zoom-hud.active { display: inline-block; }
+
     .crosshair {
       position: fixed;
       left: 50%;
@@ -278,13 +296,10 @@
     body.hud-hidden .bottom-dock { transform: translateY(18px); }
 
     .quick-toggles {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
       gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
     }
-
-    .quick-toggles::-webkit-scrollbar { display: none; }
 
     .chip-btn {
       background: var(--panel);
@@ -292,11 +307,13 @@
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 11px;
-      padding: 6px 10px;
-      font-size: 11.5px;
-      font-weight: 600;
+      padding: 7px 6px;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
-      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .chip-btn.active {
@@ -357,7 +374,7 @@
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 10px;
       padding: 5px 8px;
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
     }
 
@@ -390,15 +407,13 @@
     .pop-row {
       display: none;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
+      justify-content: center;
       padding-top: 2px;
     }
 
     .pop-row.active { display: flex; }
 
-    .pop-colors { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pop-colors { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; }
 
     .pop-chip {
       width: 24px;
@@ -482,9 +497,11 @@
       border-radius: 11px;
       padding: 8px 8px;
       font-weight: 700;
-      font-size: 11.5px;
+      font-size: 14px;
       cursor: pointer;
-      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .secondary-btn.active {
@@ -577,10 +594,11 @@
   <video id="video" playsinline autoplay muted></video>
   <canvas id="viewCanvas"></canvas>
 
+  <div class="zoom-hud" id="zoomHud">1.0x</div>
   <div class="crosshair active" id="crosshair"><div class="crosshair-ring"></div></div>
   <div class="split-line" id="splitLine"></div>
-  <div class="split-badge top-label" id="topSplitBadge">بدون عمى</div>
-  <div class="split-badge bottom-label" id="bottomSplitBadge">مع عمى</div>
+  <div class="split-badge top-label" id="topSplitBadge">عادي</div>
+  <div class="split-badge bottom-label" id="bottomSplitBadge">عمى</div>
   <div class="split-handle" id="splitHandle">⇅</div>
 
   <div class="top-bar" id="topBar">
@@ -590,13 +608,13 @@
       <div class="swatch" id="swatch"></div>
       <div>
         <span class="color-name" id="colorName">أبيض</span>
-        <span class="color-sub" id="colorSub">المركز • اضغط للنطق</span>
+        <span class="color-sub" id="colorSub">● 🔊</span>
       </div>
     </div>
 
     <div class="top-actions">
-      <button type="button" class="icon-btn" id="voiceBtn" title="تشغيل/إطفاء الصوت">🔇</button>
-      <button type="button" class="icon-btn active" id="textToggleBtn" title="إظهار/إخفاء الكتابة">Aa</button>
+      <button type="button" class="icon-btn" id="voiceBtn" title="صوت">🔇</button>
+      <button type="button" class="icon-btn active" id="textToggleBtn" title="نص">Aa</button>
       <button type="button" class="icon-btn" id="langBtn" title="EN/AR">EN</button>
     </div>
   </div>
@@ -605,11 +623,11 @@
 
   <div class="bottom-dock" id="bottomDock">
     <div class="quick-toggles">
-      <button type="button" class="chip-btn active" id="crosshairBtn">🎯 المؤشر</button>
-      <button type="button" class="chip-btn" id="splitBtn">⇵ مقارنة</button>
-      <button type="button" class="chip-btn" id="popToggleBtn">🎨 إبراز لون</button>
-      <button type="button" class="chip-btn" id="testBtn">🧪 Ishihara</button>
-      <button type="button" class="chip-btn" id="resetBtn">↺ ضبط</button>
+      <button type="button" class="chip-btn active" id="crosshairBtn" title="المؤشر">🎯</button>
+      <button type="button" class="chip-btn" id="splitBtn" title="مقارنة">⇵</button>
+      <button type="button" class="chip-btn" id="popToggleBtn" title="إبراز لون">🎨</button>
+      <button type="button" class="chip-btn" id="testBtn" title="اختبار Ishihara">🧪</button>
+      <button type="button" class="chip-btn" id="resetBtn" title="إعادة ضبط">↺</button>
     </div>
 
     <div class="sheet">
@@ -622,54 +640,53 @@
 
       <div class="sliders-grid">
         <div class="slider-box">
-          <span id="strengthLabel">الشدة</span>
+          <span title="الشدة">🎚</span>
           <input type="range" id="strengthSlider" min="0" max="100" value="75" />
           <span class="slider-val" id="strengthValue">75%</span>
         </div>
 
         <div class="slider-box">
-          <span id="zoomLabel">زوم</span>
+          <span title="زوم">🔍</span>
           <input type="range" id="zoomSlider" min="100" max="300" step="5" value="100" />
           <span class="slider-val" id="zoomValue">1.0x</span>
-          <button type="button" class="zoom-reset-btn" id="zoomResetBtn">1x</button>
+          <button type="button" class="zoom-reset-btn" id="zoomResetBtn" title="إعادة الزوم">1x</button>
         </div>
       </div>
 
       <div class="pop-row" id="popRow">
-        <span id="popLabel" style="font-size:11.5px;color:var(--muted);">إبراز:</span>
         <div class="pop-colors" id="popColors"></div>
       </div>
 
       <div class="camera-actions">
-        <button type="button" class="secondary-btn" id="selfieBtn">🤳 سيلفي</button>
-        <button type="button" class="secondary-btn" id="switchCamBtn">🔄 تبديل</button>
+        <button type="button" class="secondary-btn" id="selfieBtn" title="سيلفي">🤳</button>
+        <button type="button" class="secondary-btn" id="switchCamBtn" title="تبديل الكاميرا">🔄</button>
         <button type="button" class="shutter-btn" id="freezeBtn" title="تجميد/استئناف">⏸</button>
-        <button type="button" class="secondary-btn" id="saveBtn">💾 حفظ</button>
+        <button type="button" class="secondary-btn" id="saveBtn" title="حفظ">💾</button>
       </div>
     </div>
   </div>
 
   <div class="overlay-msg" id="camOverlay">
     <div class="card">
-      <h2 id="camTitle">تشغيل كاميرا K Lens</h2>
-      <p id="camDesc">اسمح بالوصول إلى الكاميرا لمعاينة الألوان مباشرة وتحديد أسماء الألوان في الوقت الفعلي.</p>
-      <button type="button" class="primary-btn" id="startCamBtn">تشغيل الكاميرا</button>
+      <h2 id="camTitle">K Lens</h2>
+      <p id="camDesc">📷 → 🎨</p>
+      <button type="button" class="primary-btn" id="startCamBtn">📷 ▶</button>
     </div>
   </div>
 
   <div class="modal-backdrop" id="testModal">
     <div class="card">
-      <h3 id="testTitle">اختبار Ishihara</h3>
-      <p id="testDesc">اختر ما تراه داخل الدائرة:</p>
+      <h3 id="testTitle">🧪 Ishihara</h3>
+      <p id="testDesc">👁️ → 🔢</p>
       <div class="ishihara-wrap">
         <canvas id="ishiharaCanvas" width="216" height="216"></canvas>
-        <div class="ishihara-meta" id="ishiharaMeta">اللوحة 1 / 4</div>
+        <div class="ishihara-meta" id="ishiharaMeta">1 / 4</div>
       </div>
       <div class="ishihara-choices" id="ishiharaChoices"></div>
       <div class="ishihara-feedback" id="ishiharaFeedback"></div>
       <div class="row-btns">
-        <button type="button" class="secondary-btn" id="nextPlateBtn" style="flex:1;">اللوحة التالية</button>
-        <button type="button" class="primary-btn" id="closeTestBtn" style="flex:1;">إغلاق</button>
+        <button type="button" class="secondary-btn" id="nextPlateBtn" style="flex:1;" title="اللوحة التالية">⏭</button>
+        <button type="button" class="primary-btn" id="closeTestBtn" style="flex:1;" title="إغلاق">✕</button>
       </div>
     </div>
   </div>
@@ -756,88 +773,53 @@
         ar: {
           dir: "rtl",
           langBtn: "EN",
-          centerSub: "المركز • اضغط للنطق",
-          crosshair: "🎯 المؤشر",
-          split: "⇵ مقارنة",
-          topLabel: "بدون عمى",
-          bottomLabel: "مع عمى",
-          pop: "🎨 إبراز لون",
-          test: "🧪 Ishihara",
-          reset: "↺ ضبط",
+          centerSub: "● 🔊",
+          topLabel: "عادي",
+          bottomLabel: "عمى",
           modes: {
             normal: "عادي",
             protan: "Protan",
             deutan: "Deutan",
             tritan: "Tritan"
           },
-          strength: "الشدة",
-          zoom: "زوم",
-          popLabel: "إبراز:",
-          selfie: "🤳 سيلفي",
-          switchCam: "🔄 تبديل",
-          save: "💾 حفظ",
-          camTitle: "تشغيل كاميرا K Lens",
-          camDesc: "اسمح بالوصول إلى الكاميرا لمعاينة الألوان مباشرة وتحديد أسماء الألوان في الوقت الفعلي.",
-          startCam: "تشغيل الكاميرا",
-          testTitle: "اختبار Ishihara",
-          testDesc: "اختر ما تراه داخل الدائرة:",
-          nextPlate: "اللوحة التالية",
-          close: "إغلاق",
-          plateOf: (i, total) => `اللوحة ${i + 1} / ${total}`,
-          correctMsg: (ans) => `صحيح — الرقم داخل الدائرة: ${ans}`,
-          wrongMsg: (ans) => `الرقم داخل الدائرة هو: ${ans}`,
-          frozenMsg: "تم تجميد الصورة",
-          liveMsg: "عادت الكاميرا المباشرة",
-          savedMsg: "تم حفظ اللقطة",
-          resetMsg: "تمت إعادة الضبط",
-          selfieOnMsg: "تم تشغيل كاميرا السيلفي",
-          rearOnMsg: "تم تشغيل الكاميرا الخلفية",
-          noCamMsg: "تعذر الوصول للكاميرا. تأكد من الإذن وHTTPS."
+          plateOf: (i, total) => `${i + 1} / ${total}`,
+          correctMsg: (ans) => `✓ ${ans}`,
+          wrongMsg: (ans) => `✕ → ${ans}`,
+          frozenMsg: "⏸",
+          liveMsg: "▶",
+          savedMsg: "💾 ✓",
+          resetMsg: "↺ ✓",
+          selfieOnMsg: "🤳 ✓",
+          rearOnMsg: "📷 ✓",
+          noCamMsg: "📷 ✕"
         },
         en: {
           dir: "ltr",
           langBtn: "AR",
-          centerSub: "Center • Tap to speak",
-          crosshair: "🎯 Target",
-          split: "⇵ Compare",
-          topLabel: "No Filter",
-          bottomLabel: "With Filter",
-          pop: "🎨 Color Pop",
-          test: "🧪 Ishihara",
-          reset: "↺ Reset",
+          centerSub: "● 🔊",
+          topLabel: "Normal",
+          bottomLabel: "Blind",
           modes: {
             normal: "Normal",
             protan: "Protan",
             deutan: "Deutan",
             tritan: "Tritan"
           },
-          strength: "Amt",
-          zoom: "Zoom",
-          popLabel: "Pop:",
-          selfie: "🤳 Selfie",
-          switchCam: "🔄 Flip",
-          save: "💾 Save",
-          camTitle: "Enable K Lens Camera",
-          camDesc: "Allow camera access for live color assistance and real-time color naming.",
-          startCam: "Enable Camera",
-          testTitle: "Ishihara Check",
-          testDesc: "Select what you see inside the circle:",
-          nextPlate: "Next Plate",
-          close: "Close",
-          plateOf: (i, total) => `Plate ${i + 1} / ${total}`,
-          correctMsg: (ans) => `Correct — digit inside circle: ${ans}`,
-          wrongMsg: (ans) => `Digit inside circle: ${ans}`,
-          frozenMsg: "Frame frozen",
-          liveMsg: "Live camera resumed",
-          savedMsg: "Snapshot saved",
-          resetMsg: "Settings reset",
-          selfieOnMsg: "Selfie camera enabled",
-          rearOnMsg: "Rear camera enabled",
-          noCamMsg: "Camera unavailable. Check permission and HTTPS."
+          plateOf: (i, total) => `${i + 1} / ${total}`,
+          correctMsg: (ans) => `✓ ${ans}`,
+          wrongMsg: (ans) => `✕ → ${ans}`,
+          frozenMsg: "⏸",
+          liveMsg: "▶",
+          savedMsg: "💾 ✓",
+          resetMsg: "↺ ✓",
+          selfieOnMsg: "🤳 ✓",
+          rearOnMsg: "📷 ✓",
+          noCamMsg: "📷 ✕"
         }
       };
 
       const el = {
+        zoomHud: document.getElementById("zoomHud"),
         crosshair: document.getElementById("crosshair"),
         splitLine: document.getElementById("splitLine"),
         topSplitBadge: document.getElementById("topSplitBadge"),
@@ -857,27 +839,20 @@
         testBtn: document.getElementById("testBtn"),
         resetBtn: document.getElementById("resetBtn"),
         modePills: document.getElementById("modePills"),
-        strengthLabel: document.getElementById("strengthLabel"),
         strengthSlider: document.getElementById("strengthSlider"),
         strengthValue: document.getElementById("strengthValue"),
-        zoomLabel: document.getElementById("zoomLabel"),
         zoomSlider: document.getElementById("zoomSlider"),
         zoomValue: document.getElementById("zoomValue"),
         zoomResetBtn: document.getElementById("zoomResetBtn"),
         popRow: document.getElementById("popRow"),
-        popLabel: document.getElementById("popLabel"),
         popColors: document.getElementById("popColors"),
         selfieBtn: document.getElementById("selfieBtn"),
         switchCamBtn: document.getElementById("switchCamBtn"),
         freezeBtn: document.getElementById("freezeBtn"),
         saveBtn: document.getElementById("saveBtn"),
         camOverlay: document.getElementById("camOverlay"),
-        camTitle: document.getElementById("camTitle"),
-        camDesc: document.getElementById("camDesc"),
         startCamBtn: document.getElementById("startCamBtn"),
         testModal: document.getElementById("testModal"),
-        testTitle: document.getElementById("testTitle"),
-        testDesc: document.getElementById("testDesc"),
         ishiharaMeta: document.getElementById("ishiharaMeta"),
         ishiharaChoices: document.getElementById("ishiharaChoices"),
         ishiharaFeedback: document.getElementById("ishiharaFeedback"),
@@ -889,7 +864,7 @@
         el.toast.textContent = msg;
         el.toast.classList.add("show");
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.toast.classList.remove("show"), 1700);
+        showToast._t = setTimeout(() => el.toast.classList.remove("show"), 1500);
       }
 
       function renderIshiharaPlate() {
@@ -990,8 +965,11 @@
         const clamped = Math.max(1.0, Math.min(3.0, Number(nextZoom) || 1.0));
         state.zoom = Math.round(clamped * 20) / 20;
         const pct = Math.round(state.zoom * 100);
+        const label = `${state.zoom.toFixed(1)}x`;
         el.zoomSlider.value = String(pct);
-        el.zoomValue.textContent = `${state.zoom.toFixed(1)}x`;
+        el.zoomValue.textContent = label;
+        el.zoomHud.textContent = label;
+        el.zoomHud.classList.toggle("active", state.zoom > 1.0);
       }
 
       function setHudHidden(hidden) {
@@ -1064,10 +1042,14 @@
         return h >= minH && h <= maxH;
       }
 
+      function getCompareBlindMode() {
+        return state.mode === "normal" ? "deutan" : state.mode;
+      }
+
       function transformPixel(r, g, b, forceBlindFilter) {
-        const k = forceBlindFilter ? Math.max(state.strength, 0.75) : state.strength;
+        const k = forceBlindFilter ? Math.max(state.strength, 0.8) : state.strength;
         let nr = r, ng = g, nb = b;
-        const activeMode = forceBlindFilter && state.mode === "normal" ? "deutan" : state.mode;
+        const activeMode = forceBlindFilter ? getCompareBlindMode() : state.mode;
 
         if (activeMode === "protan") {
           const tr = 0.567 * r + 0.433 * g;
@@ -1130,30 +1112,13 @@
 
       function applyLanguage() {
         const t = UI_TEXT[state.lang];
+        const blindTag = getCompareBlindMode().toUpperCase();
         document.documentElement.lang = state.lang;
         document.documentElement.dir = t.dir;
         el.langBtn.textContent = t.langBtn;
         el.colorSub.textContent = t.centerSub;
-        el.crosshairBtn.textContent = t.crosshair;
-        el.splitBtn.textContent = t.split;
         el.topSplitBadge.textContent = t.topLabel;
-        el.bottomSplitBadge.textContent = t.bottomLabel;
-        el.popToggleBtn.textContent = t.pop;
-        el.testBtn.textContent = t.test;
-        el.resetBtn.textContent = t.reset;
-        el.strengthLabel.textContent = t.strength;
-        el.zoomLabel.textContent = t.zoom;
-        el.popLabel.textContent = t.popLabel;
-        el.selfieBtn.textContent = t.selfie;
-        el.switchCamBtn.textContent = t.switchCam;
-        el.saveBtn.textContent = t.save;
-        el.camTitle.textContent = t.camTitle;
-        el.camDesc.textContent = t.camDesc;
-        el.startCamBtn.textContent = t.startCam;
-        el.testTitle.textContent = t.testTitle;
-        el.testDesc.textContent = t.testDesc;
-        el.nextPlateBtn.textContent = t.nextPlate;
-        el.closeTestBtn.textContent = t.close;
+        el.bottomSplitBadge.textContent = `${t.bottomLabel} • ${blindTag}`;
 
         el.modePills.querySelectorAll(".pill").forEach((pill) => {
           const m = pill.dataset.mode;
@@ -1167,9 +1132,13 @@
 
       function updateSplitVisuals() {
         const yPx = window.innerHeight * state.splitRatio;
+        const t = UI_TEXT[state.lang];
+        const blindTag = getCompareBlindMode().toUpperCase();
         document.documentElement.style.setProperty("--split-y", `${yPx}px`);
         el.splitLine.style.top = `${yPx}px`;
         el.splitHandle.style.top = `${yPx}px`;
+        el.topSplitBadge.textContent = t.topLabel;
+        el.bottomSplitBadge.textContent = `${t.bottomLabel} • ${blindTag}`;
         el.splitLine.classList.toggle("active", state.split);
         el.topSplitBadge.classList.toggle("active", state.split);
         el.bottomSplitBadge.classList.toggle("active", state.split);
@@ -1414,6 +1383,7 @@
         if (!pill) return;
         state.mode = pill.dataset.mode;
         el.modePills.querySelectorAll(".pill").forEach((p) => p.classList.toggle("active", p === pill));
+        updateSplitVisuals();
       });
 
       el.strengthSlider.addEventListener("input", () => {
