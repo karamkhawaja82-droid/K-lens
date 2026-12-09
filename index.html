@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!DOCTYPE <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -37,7 +37,7 @@
       user-select: none;
     }
 
-    video { display: none; }
+    video, input[type="file"] { display: none; }
 
     canvas#viewCanvas {
       position: fixed;
@@ -242,12 +242,6 @@
       line-height: 1.15;
     }
 
-    .color-sub {
-      font-size: 10px;
-      color: var(--muted);
-      display: block;
-    }
-
     .top-actions { display: flex; gap: 6px; }
 
     .icon-btn {
@@ -258,7 +252,7 @@
       background: var(--panel);
       backdrop-filter: blur(12px);
       color: var(--text);
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
@@ -297,7 +291,7 @@
 
     .quick-toggles {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       gap: 6px;
     }
 
@@ -592,6 +586,7 @@
 </head>
 <body>
   <video id="video" playsinline autoplay muted></video>
+  <input type="file" id="galleryInput" accept="image/*" />
   <canvas id="viewCanvas"></canvas>
 
   <div class="zoom-hud" id="zoomHud">1.0x</div>
@@ -606,14 +601,11 @@
 
     <div class="color-readout" id="colorReadout">
       <div class="swatch" id="swatch"></div>
-      <div>
-        <span class="color-name" id="colorName">أبيض</span>
-        <span class="color-sub" id="colorSub">● 🔊</span>
-      </div>
+      <span class="color-name" id="colorName">أبيض</span>
     </div>
 
     <div class="top-actions">
-      <button type="button" class="icon-btn" id="voiceBtn" title="صوت">🔇</button>
+      <button type="button" class="icon-btn" id="speakColorBtn" title="نطق اللون">🗣</button>
       <button type="button" class="icon-btn active" id="textToggleBtn" title="نص">Aa</button>
       <button type="button" class="icon-btn" id="langBtn" title="EN/AR">EN</button>
     </div>
@@ -625,6 +617,7 @@
     <div class="quick-toggles">
       <button type="button" class="chip-btn active" id="crosshairBtn" title="المؤشر">🎯</button>
       <button type="button" class="chip-btn" id="splitBtn" title="مقارنة">⇵</button>
+      <button type="button" class="chip-btn" id="galleryBtn" title="صورة من الاستوديو">🖼</button>
       <button type="button" class="chip-btn" id="popToggleBtn" title="إبراز لون">🎨</button>
       <button type="button" class="chip-btn" id="testBtn" title="اختبار Ishihara">🧪</button>
       <button type="button" class="chip-btn" id="resetBtn" title="إعادة ضبط">↺</button>
@@ -658,7 +651,7 @@
       </div>
 
       <div class="camera-actions">
-        <button type="button" class="secondary-btn" id="selfieBtn" title="سيلفي">🤳</button>
+        <button type="button" class="secondary-btn" id="liveCamBtn" title="الكاميرا">📷</button>
         <button type="button" class="secondary-btn" id="switchCamBtn" title="تبديل الكاميرا">🔄</button>
         <button type="button" class="shutter-btn" id="freezeBtn" title="تجميد/استئناف">⏸</button>
         <button type="button" class="secondary-btn" id="saveBtn" title="حفظ">💾</button>
@@ -694,6 +687,7 @@
   <script>
     (function () {
       const video = document.getElementById("video");
+      const galleryInput = document.getElementById("galleryInput");
       const canvas = document.getElementById("viewCanvas");
       const ctx = canvas.getContext("2d", { willReadFrequently: true });
 
@@ -739,6 +733,8 @@
 
       const state = {
         lang: "ar",
+        sourceType: "camera",
+        uploadedImg: null,
         mode: "normal",
         strength: 0.75,
         zoom: 1.0,
@@ -749,12 +745,13 @@
         popColor: null,
         showText: true,
         hudHidden: false,
-        voiceEnabled: false,
         facingMode: "environment",
         frozen: false,
         stream: null,
-        lastSpoken: "",
-        lastSpeakTime: 0,
+        stableColor: null,
+        candidateColor: null,
+        candidateHits: 0,
+        lastSpokenTime: 0,
         plateIndex: 0,
         plateAnswered: false
       };
@@ -773,7 +770,6 @@
         ar: {
           dir: "rtl",
           langBtn: "EN",
-          centerSub: "● 🔊",
           topLabel: "عادي",
           bottomLabel: "عمى",
           modes: {
@@ -789,14 +785,13 @@
           liveMsg: "▶",
           savedMsg: "💾 ✓",
           resetMsg: "↺ ✓",
-          selfieOnMsg: "🤳 ✓",
-          rearOnMsg: "📷 ✓",
+          galleryMsg: "🖼 ✓",
+          camMsg: "📷 ✓",
           noCamMsg: "📷 ✕"
         },
         en: {
           dir: "ltr",
           langBtn: "AR",
-          centerSub: "● 🔊",
           topLabel: "Normal",
           bottomLabel: "Blind",
           modes: {
@@ -812,8 +807,8 @@
           liveMsg: "▶",
           savedMsg: "💾 ✓",
           resetMsg: "↺ ✓",
-          selfieOnMsg: "🤳 ✓",
-          rearOnMsg: "📷 ✓",
+          galleryMsg: "🖼 ✓",
+          camMsg: "📷 ✓",
           noCamMsg: "📷 ✕"
         }
       };
@@ -828,13 +823,13 @@
         colorReadout: document.getElementById("colorReadout"),
         swatch: document.getElementById("swatch"),
         colorName: document.getElementById("colorName"),
-        colorSub: document.getElementById("colorSub"),
-        voiceBtn: document.getElementById("voiceBtn"),
+        speakColorBtn: document.getElementById("speakColorBtn"),
         textToggleBtn: document.getElementById("textToggleBtn"),
         langBtn: document.getElementById("langBtn"),
         toast: document.getElementById("toast"),
         crosshairBtn: document.getElementById("crosshairBtn"),
         splitBtn: document.getElementById("splitBtn"),
+        galleryBtn: document.getElementById("galleryBtn"),
         popToggleBtn: document.getElementById("popToggleBtn"),
         testBtn: document.getElementById("testBtn"),
         resetBtn: document.getElementById("resetBtn"),
@@ -846,7 +841,7 @@
         zoomResetBtn: document.getElementById("zoomResetBtn"),
         popRow: document.getElementById("popRow"),
         popColors: document.getElementById("popColors"),
-        selfieBtn: document.getElementById("selfieBtn"),
+        liveCamBtn: document.getElementById("liveCamBtn"),
         switchCamBtn: document.getElementById("switchCamBtn"),
         freezeBtn: document.getElementById("freezeBtn"),
         saveBtn: document.getElementById("saveBtn"),
@@ -977,16 +972,17 @@
         document.body.classList.toggle("hud-hidden", state.hudHidden);
       }
 
-      function syncCameraUI() {
-        const isSelfie = state.facingMode === "user";
-        el.selfieBtn.classList.toggle("active", isSelfie);
+      function syncSourceButtons() {
+        const isGallery = state.sourceType === "gallery";
+        el.galleryBtn.classList.toggle("active", isGallery);
+        el.liveCamBtn.classList.toggle("active", !isGallery);
+        el.switchCamBtn.disabled = isGallery;
       }
 
-      function speakColor(text) {
-        if (!state.voiceEnabled || !("speechSynthesis" in window)) return;
+      function speakText(text, force = false) {
+        if (!text || !("speechSynthesis" in window)) return;
         const now = Date.now();
-        if (text === state.lastSpoken && now - state.lastSpeakTime < 2200) return;
-        state.lastSpoken = text;
+        if (!force && now - state.lastSpeakTime < 2600) return;
         state.lastSpeakTime = now;
         try {
           window.speechSynthesis.cancel();
@@ -1014,25 +1010,67 @@
         return { h, s, l };
       }
 
-      function classifyColor(r, g, b) {
+      function classifyApproxColor(r, g, b) {
         const { h, s, l } = rgbToHsl(r, g, b);
         const isAr = state.lang === "ar";
-        if (l < 0.14) return { name: isAr ? "أسود" : "Black", key: "black" };
-        if (l > 0.9 && s < 0.18) return { name: isAr ? "أبيض" : "White", key: "white" };
-        if (s < 0.16) {
-          if (l < 0.45) return { name: isAr ? "رمادي داكن" : "Dark Gray", key: "gray" };
-          if (l < 0.75) return { name: isAr ? "رمادي" : "Gray", key: "gray" };
-          return { name: isAr ? "رمادي فاتح" : "Light Gray", key: "gray" };
-        }
-        if (l < 0.25 && s < 0.45) return { name: isAr ? "بني داكن" : "Dark Brown", key: "brown" };
-        if (h >= 12 && h < 42 && l < 0.52 && s < 0.85) return { name: isAr ? "بني" : "Brown", key: "brown" };
-        if (h < 15 || h >= 345) return { name: isAr ? "أحمر" : "Red", key: "red" };
+        if (l < 0.16) return { name: isAr ? "أسود" : "Black", key: "black" };
+        if (l > 0.88 && s < 0.2) return { name: isAr ? "أبيض" : "White", key: "white" };
+        if (s < 0.18) return { name: isAr ? "رمادي" : "Gray", key: "gray" };
+        if (h >= 12 && h < 42 && l < 0.48 && s < 0.85) return { name: isAr ? "بني" : "Brown", key: "brown" };
+        if (h < 16 || h >= 344) return { name: isAr ? "أحمر" : "Red", key: "red" };
         if (h < 42) return { name: isAr ? "برتقالي" : "Orange", key: "orange" };
         if (h < 68) return { name: isAr ? "أصفر" : "Yellow", key: "yellow" };
         if (h < 165) return { name: isAr ? "أخضر" : "Green", key: "green" };
         if (h < 200) return { name: isAr ? "سماوي" : "Cyan", key: "cyan" };
         if (h < 255) return { name: isAr ? "أزرق" : "Blue", key: "blue" };
         return { name: isAr ? "بنفسجي" : "Purple", key: "purple" };
+      }
+
+      function sampleCenterColor(imgData, w, h) {
+        const cx = (w / 2) | 0;
+        const cy = (h / 2) | 0;
+        const rad = 10;
+        let sumR = 0, sumG = 0, sumB = 0, count = 0;
+
+        for (let dy = -rad; dy <= rad; dy += 2) {
+          for (let dx = -rad; dx <= rad; dx += 2) {
+            const x = Math.max(0, Math.min(w - 1, cx + dx));
+            const y = Math.max(0, Math.min(h - 1, cy + dy));
+            const idx = (y * w + x) * 4;
+            sumR += imgData.data[idx];
+            sumG += imgData.data[idx + 1];
+            sumB += imgData.data[idx + 2];
+            count++;
+          }
+        }
+
+        const avgR = (sumR / count) | 0;
+        const avgG = (sumG / count) | 0;
+        const avgB = (sumB / count) | 0;
+        const approx = classifyApproxColor(avgR, avgG, avgB);
+
+        if (!state.stableColor) {
+          state.stableColor = approx;
+          state.candidateColor = approx;
+          state.candidateHits = 0;
+        } else if (approx.key === state.stableColor.key) {
+          state.candidateColor = approx;
+          state.candidateHits = 0;
+        } else if (state.candidateColor && approx.key === state.candidateColor.key) {
+          state.candidateHits++;
+          if (state.candidateHits >= 12) {
+            state.stableColor = approx;
+            state.candidateHits = 0;
+          }
+        } else {
+          state.candidateColor = approx;
+          state.candidateHits = 1;
+        }
+
+        return {
+          rgb: `rgb(${avgR}, ${avgG}, ${avgB})`,
+          name: state.stableColor.name
+        };
       }
 
       function hueMatchesPop(h, s, l, popItem) {
@@ -1116,9 +1154,10 @@
         document.documentElement.lang = state.lang;
         document.documentElement.dir = t.dir;
         el.langBtn.textContent = t.langBtn;
-        el.colorSub.textContent = t.centerSub;
         el.topSplitBadge.textContent = t.topLabel;
         el.bottomSplitBadge.textContent = `${t.bottomLabel} • ${blindTag}`;
+        state.stableColor = null;
+        state.candidateColor = null;
 
         el.modePills.querySelectorAll(".pill").forEach((pill) => {
           const m = pill.dataset.mode;
@@ -1126,7 +1165,7 @@
         });
 
         buildPopPalette();
-        syncCameraUI();
+        syncSourceButtons();
         if (el.testModal.classList.contains("active")) renderIshiharaPlate();
       }
 
@@ -1151,12 +1190,14 @@
         updateSplitVisuals();
       }
 
-      async function startCamera(notifyFacing = false) {
+      async function startCamera(notify = false) {
+        state.sourceType = "camera";
+        syncSourceButtons();
+
         if (state.stream) {
           state.stream.getTracks().forEach((tr) => tr.stop());
           state.stream = null;
         }
-        syncCameraUI();
 
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           el.camOverlay.classList.add("active");
@@ -1173,44 +1214,64 @@
           video.srcObject = stream;
           await video.play();
           el.camOverlay.classList.remove("active");
-          if (notifyFacing) {
-            const t = UI_TEXT[state.lang];
-            showToast(state.facingMode === "user" ? t.selfieOnMsg : t.rearOnMsg);
-          }
+          if (notify) showToast(UI_TEXT[state.lang].camMsg);
         } catch (_) {
           el.camOverlay.classList.add("active");
           showToast(UI_TEXT[state.lang].noCamMsg);
         }
       }
 
-      function drawZoomedVideo(targetCtx, vw, vh, dw, dh, dx, dy) {
+      function drawZoomedMedia(sourceEl, targetCtx, sw, sh, dw, dh, dx, dy) {
         const z = state.zoom;
-        const cropW = vw / z;
-        const cropH = vh / z;
-        const sx = (vw - cropW) / 2;
-        const sy = (vh - cropH) / 2;
-        targetCtx.drawImage(video, sx, sy, cropW, cropH, dx, dy, dw, dh);
+        const cropW = sw / z;
+        const cropH = sh / z;
+        const sx = (sw - cropW) / 2;
+        const sy = (sh - cropH) / 2;
+        targetCtx.drawImage(sourceEl, sx, sy, cropW, cropH, dx, dy, dw, dh);
       }
 
-      function drawSourceToBuffer(targetCtx, targetW, targetH, vw, vh) {
+      function drawSourceToBuffer(targetCtx, targetW, targetH) {
+        if (state.sourceType === "gallery" && state.uploadedImg) {
+          const iw = state.uploadedImg.naturalWidth || state.uploadedImg.width || 640;
+          const ih = state.uploadedImg.naturalHeight || state.uploadedImg.height || 480;
+          drawZoomedMedia(state.uploadedImg, targetCtx, iw, ih, targetW, targetH, 0, 0);
+          return true;
+        }
+
+        if (video.readyState < 2) return false;
+        const vw = video.videoWidth || 640;
+        const vh = video.videoHeight || 480;
         const isSelfie = state.facingMode === "user";
+
         targetCtx.save();
         if (isSelfie) {
           targetCtx.translate(targetW, 0);
           targetCtx.scale(-1, 1);
         }
-        drawZoomedVideo(targetCtx, vw, vh, targetW, targetH, 0, 0);
+        drawZoomedMedia(video, targetCtx, vw, vh, targetW, targetH, 0, 0);
         targetCtx.restore();
+        return true;
       }
 
       function renderFrame() {
         requestAnimationFrame(renderFrame);
-        if (state.frozen || video.readyState < 2) return;
+        if (state.frozen) return;
 
-        const vw = video.videoWidth || 640;
-        const vh = video.videoHeight || 480;
+        let aspect = 4 / 3;
+        if (state.sourceType === "gallery" && state.uploadedImg) {
+          const iw = state.uploadedImg.naturalWidth || 640;
+          const ih = state.uploadedImg.naturalHeight || 480;
+          aspect = ih / iw;
+        } else if (video.readyState >= 2) {
+          const vw = video.videoWidth || 640;
+          const vh = video.videoHeight || 480;
+          aspect = vh / vw;
+        } else {
+          return;
+        }
+
         const targetW = 360;
-        const targetH = Math.max(180, Math.round((vh / vw) * targetW));
+        const targetH = Math.max(180, Math.round(aspect * targetW));
 
         if (normalCanvas.width !== targetW || normalCanvas.height !== targetH) {
           normalCanvas.width = targetW;
@@ -1219,20 +1280,12 @@
           filteredCanvas.height = targetH;
         }
 
-        drawSourceToBuffer(normalCtx, targetW, targetH, vw, vh);
+        if (!drawSourceToBuffer(normalCtx, targetW, targetH)) return;
         const baseImg = normalCtx.getImageData(0, 0, targetW, targetH);
 
-        const cx = (targetW / 2) | 0;
-        const cy = (targetH / 2) | 0;
-        const idxCenter = (cy * targetW + cx) * 4;
-        const rawR = baseImg.data[idxCenter];
-        const rawG = baseImg.data[idxCenter + 1];
-        const rawB = baseImg.data[idxCenter + 2];
-
-        const detected = classifyColor(rawR, rawG, rawB);
-        el.swatch.style.background = `rgb(${rawR}, ${rawG}, ${rawB})`;
-        el.colorName.textContent = detected.name;
-        speakColor(detected.name);
+        const sampled = sampleCenterColor(baseImg, targetW, targetH);
+        el.swatch.style.background = sampled.rgb;
+        el.colorName.textContent = sampled.name;
 
         const cw = canvas.width;
         const ch = canvas.height;
@@ -1344,6 +1397,35 @@
         updateSplitVisuals();
       });
 
+      el.galleryBtn.addEventListener("click", () => {
+        galleryInput.value = "";
+        galleryInput.click();
+      });
+
+      galleryInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            state.uploadedImg = img;
+            state.sourceType = "gallery";
+            state.frozen = false;
+            el.freezeBtn.textContent = "⏸";
+            el.camOverlay.classList.remove("active");
+            syncSourceButtons();
+            showToast(UI_TEXT[state.lang].galleryMsg);
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      el.liveCamBtn.addEventListener("click", async () => {
+        await startCamera(true);
+      });
+
       el.popToggleBtn.addEventListener("click", () => {
         state.popEnabled = !state.popEnabled;
         if (state.popEnabled && !state.popColor) state.popColor = POP_PALETTE[0];
@@ -1358,24 +1440,17 @@
         el.colorReadout.classList.toggle("hidden", !state.showText);
       });
 
-      el.voiceBtn.addEventListener("click", () => {
-        state.voiceEnabled = !state.voiceEnabled;
-        el.voiceBtn.classList.toggle("active", state.voiceEnabled);
-        el.voiceBtn.textContent = state.voiceEnabled ? "🔊" : "🔇";
-        if (state.voiceEnabled) speakColor(el.colorName.textContent);
-      });
-
       el.langBtn.addEventListener("click", () => {
         state.lang = state.lang === "ar" ? "en" : "ar";
         applyLanguage();
       });
 
+      el.speakColorBtn.addEventListener("click", () => {
+        speakText(el.colorName.textContent, true);
+      });
+
       el.colorReadout.addEventListener("click", () => {
-        const prevVoice = state.voiceEnabled;
-        state.voiceEnabled = true;
-        state.lastSpoken = "";
-        speakColor(el.colorName.textContent);
-        state.voiceEnabled = prevVoice;
+        speakText(el.colorName.textContent, true);
       });
 
       el.modePills.addEventListener("click", (e) => {
@@ -1392,12 +1467,8 @@
         el.strengthValue.textContent = `${val}%`;
       });
 
-      el.selfieBtn.addEventListener("click", async () => {
-        state.facingMode = state.facingMode === "user" ? "environment" : "user";
-        await startCamera(true);
-      });
-
       el.switchCamBtn.addEventListener("click", async () => {
+        if (state.sourceType !== "camera") return;
         state.facingMode = state.facingMode === "environment" ? "user" : "environment";
         await startCamera(true);
       });
@@ -1440,6 +1511,8 @@
         state.popColor = null;
         state.showText = true;
         state.frozen = false;
+        state.stableColor = null;
+        state.candidateColor = null;
         setZoom(1.0);
         setHudHidden(false);
 
@@ -1458,6 +1531,7 @@
         });
         updateSplitVisuals();
         buildPopPalette();
+        if (state.sourceType === "camera") startCamera(false);
         showToast(UI_TEXT[state.lang].resetMsg);
       });
 
