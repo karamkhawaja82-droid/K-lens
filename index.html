@@ -47,6 +47,8 @@
       object-fit: cover;
       background: #05070c;
       z-index: 1;
+      cursor: pointer;
+      touch-action: none;
     }
 
     .crosshair {
@@ -143,6 +145,7 @@
       z-index: 25;
       background: linear-gradient(to bottom, rgba(5, 7, 12, 0.88), rgba(5, 7, 12, 0));
       pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
     }
 
     .top-bar > * { pointer-events: auto; }
@@ -238,6 +241,21 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    body.hud-hidden .top-bar,
+    body.hud-hidden .bottom-dock {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    body.hud-hidden .top-bar {
+      transform: translateY(-16px);
+    }
+
+    body.hud-hidden .bottom-dock {
+      transform: translateY(20px);
     }
 
     .quick-toggles {
@@ -315,6 +333,17 @@
     .slider-row input[type="range"] {
       flex: 1;
       accent-color: var(--accent);
+    }
+
+    .zoom-preset-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .pop-row {
@@ -472,7 +501,7 @@
   <div class="split-line" id="splitLine"></div>
   <div class="split-handle" id="splitHandle">⇄</div>
 
-  <div class="top-bar">
+  <div class="top-bar" id="topBar">
     <div class="brand-badge"><span class="brand-dot"></span><span>K Lens</span></div>
 
     <div class="color-readout" id="colorReadout">
@@ -492,7 +521,7 @@
 
   <div class="toast" id="toast"></div>
 
-  <div class="bottom-dock">
+  <div class="bottom-dock" id="bottomDock">
     <div class="quick-toggles">
       <button type="button" class="chip-btn active" id="crosshairBtn">🎯 المؤشر</button>
       <button type="button" class="chip-btn" id="splitBtn">◧ مقارنة</button>
@@ -513,6 +542,13 @@
         <span id="strengthLabel">الشدة</span>
         <input type="range" id="strengthSlider" min="0" max="100" value="75" />
         <span id="strengthValue">75%</span>
+      </div>
+
+      <div class="slider-row">
+        <span id="zoomLabel">الزوم</span>
+        <input type="range" id="zoomSlider" min="100" max="300" step="5" value="100" />
+        <span id="zoomValue">1.0x</span>
+        <button type="button" class="zoom-preset-btn" id="zoomResetBtn">1x</button>
       </div>
 
       <div class="pop-row" id="popRow">
@@ -565,12 +601,14 @@
         lang: "ar",
         mode: "normal",
         strength: 0.75,
+        zoom: 1.0,
         crosshair: true,
         split: false,
         splitRatio: 0.5,
         popEnabled: false,
         popColor: null,
         showText: true,
+        hudHidden: false,
         voiceEnabled: false,
         facingMode: "environment",
         frozen: false,
@@ -606,6 +644,7 @@
             tritan: "أزرق (Tritan)"
           },
           strength: "الشدة",
+          zoom: "الزوم",
           popLabel: "إبراز:",
           selfie: "🤳 سيلفي",
           switchCam: "🔄 تبديل",
@@ -640,6 +679,7 @@
             tritan: "Tritan (Blue)"
           },
           strength: "Strength",
+          zoom: "Zoom",
           popLabel: "Highlight:",
           selfie: "🤳 Selfie",
           switchCam: "🔄 Flip",
@@ -681,6 +721,10 @@
         strengthLabel: document.getElementById("strengthLabel"),
         strengthSlider: document.getElementById("strengthSlider"),
         strengthValue: document.getElementById("strengthValue"),
+        zoomLabel: document.getElementById("zoomLabel"),
+        zoomSlider: document.getElementById("zoomSlider"),
+        zoomValue: document.getElementById("zoomValue"),
+        zoomResetBtn: document.getElementById("zoomResetBtn"),
         popRow: document.getElementById("popRow"),
         popLabel: document.getElementById("popLabel"),
         popColors: document.getElementById("popColors"),
@@ -703,6 +747,19 @@
         el.toast.classList.add("show");
         clearTimeout(showToast._t);
         showToast._t = setTimeout(() => el.toast.classList.remove("show"), 1700);
+      }
+
+      function setZoom(nextZoom) {
+        const clamped = Math.max(1.0, Math.min(3.0, Number(nextZoom) || 1.0));
+        state.zoom = Math.round(clamped * 20) / 20;
+        const pct = Math.round(state.zoom * 100);
+        el.zoomSlider.value = String(pct);
+        el.zoomValue.textContent = `${state.zoom.toFixed(1)}x`;
+      }
+
+      function setHudHidden(hidden) {
+        state.hudHidden = Boolean(hidden);
+        document.body.classList.toggle("hud-hidden", state.hudHidden);
       }
 
       function syncCameraUI() {
@@ -845,6 +902,7 @@
         el.testBtn.textContent = t.test;
         el.resetBtn.textContent = t.reset;
         el.strengthLabel.textContent = t.strength;
+        el.zoomLabel.textContent = t.zoom;
         el.popLabel.textContent = t.popLabel;
         el.selfieBtn.textContent = t.selfie;
         el.switchCamBtn.textContent = t.switchCam;
@@ -911,14 +969,23 @@
         }
       }
 
-      function drawSourceToWork(targetW, targetH) {
+      function drawZoomedVideo(targetCtx, vw, vh, dw, dh, dx, dy) {
+        const z = state.zoom;
+        const cropW = vw / z;
+        const cropH = vh / z;
+        const sx = (vw - cropW) / 2;
+        const sy = (vh - cropH) / 2;
+        targetCtx.drawImage(video, sx, sy, cropW, cropH, dx, dy, dw, dh);
+      }
+
+      function drawSourceToWork(targetW, targetH, vw, vh) {
         const isSelfie = state.facingMode === "user";
         workCtx.save();
         if (isSelfie) {
           workCtx.translate(targetW, 0);
           workCtx.scale(-1, 1);
         }
-        workCtx.drawImage(video, 0, 0, targetW, targetH);
+        drawZoomedVideo(workCtx, vw, vh, targetW, targetH, 0, 0);
         workCtx.restore();
       }
 
@@ -936,7 +1003,7 @@
           workCanvas.height = targetH;
         }
 
-        drawSourceToWork(targetW, targetH);
+        drawSourceToWork(targetW, targetH, vw, vh);
         const img = workCtx.getImageData(0, 0, targetW, targetH);
         const data = img.data;
 
@@ -988,13 +1055,60 @@
           if (state.facingMode === "user") {
             ctx.translate(dx + dw, dy);
             ctx.scale(-1, 1);
-            ctx.drawImage(video, 0, 0, dw, dh);
+            drawZoomedVideo(ctx, vw, vh, dw, dh, 0, 0);
           } else {
-            ctx.drawImage(video, dx, dy, dw, dh);
+            drawZoomedVideo(ctx, vw, vh, dw, dh, dx, dy);
           }
           ctx.restore();
         }
       }
+
+      let draggingSplit = false;
+      let pinchStartDist = 0;
+      let pinchStartZoom = 1.0;
+
+      function getTouchDistance(touches) {
+        const dx = touches[0].clientX - touches[1].clientX;
+        const dy = touches[0].clientY - touches[1].clientY;
+        return Math.hypot(dx, dy);
+      }
+
+      canvas.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 2) {
+          pinchStartDist = getTouchDistance(e.touches);
+          pinchStartZoom = state.zoom;
+        }
+      }, { passive: true });
+
+      canvas.addEventListener("touchmove", (e) => {
+        if (e.touches.length === 2 && pinchStartDist > 0) {
+          const dist = getTouchDistance(e.touches);
+          setZoom(pinchStartZoom * (dist / pinchStartDist));
+        }
+      }, { passive: true });
+
+      canvas.addEventListener("touchend", (e) => {
+        if (e.touches.length < 2) pinchStartDist = 0;
+      });
+
+      canvas.addEventListener("click", (e) => {
+        if (draggingSplit) return;
+        const rect = canvas.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
+        const relY = (e.clientY - rect.top) / Math.max(1, rect.height);
+        const inCenter = relX >= 0.15 && relX <= 0.85 && relY >= 0.18 && relY <= 0.82;
+        if (inCenter || state.hudHidden) {
+          setHudHidden(!state.hudHidden);
+        }
+      });
+
+      el.zoomSlider.addEventListener("input", () => {
+        setZoom(Number(el.zoomSlider.value) / 100);
+      });
+
+      el.zoomResetBtn.addEventListener("click", () => {
+        setZoom(1.0);
+      });
 
       el.crosshairBtn.addEventListener("click", () => {
         state.crosshair = !state.crosshair;
@@ -1094,6 +1208,8 @@
         state.popColor = null;
         state.showText = true;
         state.frozen = false;
+        setZoom(1.0);
+        setHudHidden(false);
 
         el.strengthSlider.value = 75;
         el.strengthValue.textContent = "75%";
@@ -1113,7 +1229,6 @@
         showToast(UI_TEXT[state.lang].resetMsg);
       });
 
-      let draggingSplit = false;
       function setSplitFromClientX(clientX) {
         const ratio = clientX / Math.max(1, window.innerWidth);
         state.splitRatio = Math.max(0.1, Math.min(0.9, ratio));
@@ -1144,6 +1259,7 @@
 
       resizeCanvas();
       applyLanguage();
+      setZoom(1.0);
       startCamera(false);
       requestAnimationFrame(renderFrame);
     })();
