@@ -1,4 +1,4 @@
-<!DOCTYPE <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -11,9 +11,9 @@
   <style>
     :root {
       --bg: #090b10;
-      --panel: rgba(16, 20, 30, 0.82);
+      --panel: rgba(16, 20, 30, 0.84);
       --panel-solid: #121723;
-      --border: rgba(255, 255, 255, 0.13);
+      --border: rgba(255, 255, 255, 0.14);
       --text: #f3f6fc;
       --muted: #9aa5b8;
       --accent: #38bdf8;
@@ -56,7 +56,7 @@
       top: 58px;
       left: 12px;
       z-index: 20;
-      background: rgba(12, 16, 26, 0.86);
+      background: rgba(12, 16, 26, 0.88);
       border: 1px solid rgba(56, 189, 248, 0.45);
       color: #7dd3fc;
       font-size: 12px;
@@ -192,26 +192,6 @@
 
     .top-bar > * { pointer-events: auto; }
 
-    .brand-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: var(--panel);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      padding: 6px 11px;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: 13px;
-    }
-
-    .brand-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #38bdf8, #a855f7, #22c55e);
-    }
-
     .color-readout {
       display: flex;
       align-items: center;
@@ -227,8 +207,8 @@
     .color-readout.hidden { display: none; }
 
     .swatch {
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
       border-radius: 8px;
       border: 2px solid rgba(255, 255, 255, 0.85);
       background: #ffffff;
@@ -236,13 +216,12 @@
     }
 
     .color-name {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 800;
-      display: block;
       line-height: 1.15;
     }
 
-    .top-actions { display: flex; gap: 6px; }
+    .top-actions { display: flex; gap: 6px; align-items: center; }
 
     .icon-btn {
       width: 36px;
@@ -266,6 +245,118 @@
       color: #7dd3fc;
     }
 
+    .menu-drawer {
+      position: fixed;
+      top: 54px;
+      left: 12px;
+      right: 12px;
+      max-width: 390px;
+      margin-inline-start: auto;
+      background: rgba(15, 20, 31, 0.96);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      z-index: 30;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+    }
+
+    .menu-drawer.open { display: flex; }
+
+    .menu-section {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .menu-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .menu-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .sim-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .sim-pill {
+      padding: 6px 4px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sim-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #06101a;
+      font-weight: 800;
+    }
+
+    .sim-emojis {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      text-align: center;
+      font-size: 16px;
+      line-height: 1.3;
+    }
+
+    canvas#daltonGrid {
+      width: 100%;
+      height: 132px;
+      border-radius: 10px;
+      background: #090d16;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .menu-tools-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .menu-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 8px 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .menu-btn.active {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: var(--accent-2);
+      color: #86efac;
+    }
+
     .bottom-dock {
       position: fixed;
       left: 0;
@@ -281,7 +372,8 @@
     }
 
     body.hud-hidden .top-bar,
-    body.hud-hidden .bottom-dock {
+    body.hud-hidden .bottom-dock,
+    body.hud-hidden .menu-drawer {
       opacity: 0;
       pointer-events: none;
     }
@@ -291,7 +383,7 @@
 
     .quick-toggles {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 6px;
     }
 
@@ -425,19 +517,20 @@
 
     .camera-actions {
       display: grid;
-      grid-template-columns: 1fr 1fr auto 1fr;
+      grid-template-columns: repeat(5, 1fr);
       align-items: center;
-      gap: 7px;
+      gap: 6px;
     }
 
     .shutter-btn {
-      width: 48px;
-      height: 48px;
+      width: 44px;
+      height: 44px;
+      margin: 0 auto;
       border-radius: 50%;
       border: 2.5px solid #fff;
       background: rgba(255, 255, 255, 0.16);
       color: #fff;
-      font-size: 16px;
+      font-size: 15px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -489,7 +582,7 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 11px;
-      padding: 8px 8px;
+      padding: 8px 6px;
       font-weight: 700;
       font-size: 14px;
       cursor: pointer;
@@ -597,17 +690,39 @@
   <div class="split-handle" id="splitHandle">⇅</div>
 
   <div class="top-bar" id="topBar">
-    <div class="brand-badge"><span class="brand-dot"></span><span>K Lens</span></div>
+    <div class="top-actions">
+      <button type="button" class="icon-btn" id="menuBtn" title="القائمة">☰</button>
+      <button type="button" class="icon-btn" id="langBtn" title="EN/AR">EN</button>
+      <button type="button" class="icon-btn active" id="textToggleBtn" title="نص">Aa</button>
+    </div>
 
     <div class="color-readout" id="colorReadout">
       <div class="swatch" id="swatch"></div>
       <span class="color-name" id="colorName">أبيض</span>
     </div>
 
-    <div class="top-actions">
-      <button type="button" class="icon-btn" id="speakColorBtn" title="نطق اللون">🗣</button>
-      <button type="button" class="icon-btn active" id="textToggleBtn" title="نص">Aa</button>
-      <button type="button" class="icon-btn" id="langBtn" title="EN/AR">EN</button>
+    <button type="button" class="icon-btn" id="speakColorBtn" title="نطق اللون">🗣</button>
+  </div>
+
+  <div class="menu-drawer" id="menuDrawer">
+    <div class="menu-section">
+      <div class="menu-head">
+        <span id="simTitle">Sim Daltonism</span>
+        <span class="menu-sub" id="simHint">Protanopia</span>
+      </div>
+      <div class="sim-pills" id="simPills">
+        <button type="button" class="sim-pill active" data-sim="protan">Protanopia</button>
+        <button type="button" class="sim-pill" data-sim="deutan">Deuteranopia</button>
+        <button type="button" class="sim-pill" data-sim="tritan">Tritanopia</button>
+      </div>
+      <div class="sim-emojis">🐟🍇🍒🍊🍋🍐🍀🐋</div>
+      <canvas id="daltonGrid" width="320" height="132"></canvas>
+    </div>
+
+    <div class="menu-tools-grid">
+      <button type="button" class="menu-btn" id="menuExamBtn" title="الامتحان">🧪</button>
+      <button type="button" class="menu-btn active" id="menuCrosshairBtn" title="المؤشر">🎯</button>
+      <button type="button" class="menu-btn" id="menuPopBtn" title="إبراز لون">🎨</button>
     </div>
   </div>
 
@@ -619,7 +734,6 @@
       <button type="button" class="chip-btn" id="splitBtn" title="مقارنة">⇵</button>
       <button type="button" class="chip-btn" id="galleryBtn" title="صورة من الاستوديو">🖼</button>
       <button type="button" class="chip-btn" id="popToggleBtn" title="إبراز لون">🎨</button>
-      <button type="button" class="chip-btn" id="testBtn" title="اختبار Ishihara">🧪</button>
       <button type="button" class="chip-btn" id="resetBtn" title="إعادة ضبط">↺</button>
     </div>
 
@@ -654,6 +768,7 @@
         <button type="button" class="secondary-btn" id="liveCamBtn" title="الكاميرا">📷</button>
         <button type="button" class="secondary-btn" id="switchCamBtn" title="تبديل الكاميرا">🔄</button>
         <button type="button" class="shutter-btn" id="freezeBtn" title="تجميد/استئناف">⏸</button>
+        <button type="button" class="secondary-btn" id="flashBtn" title="فلاش">⚡</button>
         <button type="button" class="secondary-btn" id="saveBtn" title="حفظ">💾</button>
       </div>
     </div>
@@ -700,6 +815,9 @@
       const ishiharaCanvas = document.getElementById("ishiharaCanvas");
       const ishiharaCtx = ishiharaCanvas.getContext("2d");
 
+      const daltonGrid = document.getElementById("daltonGrid");
+      const daltonCtx = daltonGrid.getContext("2d");
+
       const ISHIHARA_PLATES = [
         {
           digit: "12",
@@ -736,6 +854,7 @@
         sourceType: "camera",
         uploadedImg: null,
         mode: "normal",
+        simType: "protan",
         strength: 0.75,
         zoom: 1.0,
         crosshair: true,
@@ -746,6 +865,7 @@
         showText: true,
         hudHidden: false,
         facingMode: "environment",
+        torchOn: false,
         frozen: false,
         stream: null,
         stableColor: null,
@@ -772,6 +892,11 @@
           langBtn: "EN",
           topLabel: "عادي",
           bottomLabel: "عمى",
+          simHints: {
+            protan: "Protanopia",
+            deutan: "Deuteranopia",
+            tritan: "Tritanopia"
+          },
           modes: {
             normal: "عادي",
             protan: "Protan",
@@ -787,13 +912,21 @@
           resetMsg: "↺ ✓",
           galleryMsg: "🖼 ✓",
           camMsg: "📷 ✓",
-          noCamMsg: "📷 ✕"
+          noCamMsg: "📷 ✕",
+          flashOn: "⚡ ✓",
+          flashOff: "⚡ ✕",
+          noFlash: "⚡ ✕"
         },
         en: {
           dir: "ltr",
           langBtn: "AR",
           topLabel: "Normal",
           bottomLabel: "Blind",
+          simHints: {
+            protan: "Protanopia",
+            deutan: "Deuteranopia",
+            tritan: "Tritanopia"
+          },
           modes: {
             normal: "Normal",
             protan: "Protan",
@@ -809,7 +942,10 @@
           resetMsg: "↺ ✓",
           galleryMsg: "🖼 ✓",
           camMsg: "📷 ✓",
-          noCamMsg: "📷 ✕"
+          noCamMsg: "📷 ✕",
+          flashOn: "⚡ ✓",
+          flashOff: "⚡ ✕",
+          noFlash: "⚡ ✕"
         }
       };
 
@@ -823,6 +959,13 @@
         colorReadout: document.getElementById("colorReadout"),
         swatch: document.getElementById("swatch"),
         colorName: document.getElementById("colorName"),
+        menuBtn: document.getElementById("menuBtn"),
+        menuDrawer: document.getElementById("menuDrawer"),
+        simHint: document.getElementById("simHint"),
+        simPills: document.getElementById("simPills"),
+        menuExamBtn: document.getElementById("menuExamBtn"),
+        menuCrosshairBtn: document.getElementById("menuCrosshairBtn"),
+        menuPopBtn: document.getElementById("menuPopBtn"),
         speakColorBtn: document.getElementById("speakColorBtn"),
         textToggleBtn: document.getElementById("textToggleBtn"),
         langBtn: document.getElementById("langBtn"),
@@ -831,7 +974,6 @@
         splitBtn: document.getElementById("splitBtn"),
         galleryBtn: document.getElementById("galleryBtn"),
         popToggleBtn: document.getElementById("popToggleBtn"),
-        testBtn: document.getElementById("testBtn"),
         resetBtn: document.getElementById("resetBtn"),
         modePills: document.getElementById("modePills"),
         strengthSlider: document.getElementById("strengthSlider"),
@@ -844,6 +986,7 @@
         liveCamBtn: document.getElementById("liveCamBtn"),
         switchCamBtn: document.getElementById("switchCamBtn"),
         freezeBtn: document.getElementById("freezeBtn"),
+        flashBtn: document.getElementById("flashBtn"),
         saveBtn: document.getElementById("saveBtn"),
         camOverlay: document.getElementById("camOverlay"),
         startCamBtn: document.getElementById("startCamBtn"),
@@ -860,6 +1003,72 @@
         el.toast.classList.add("show");
         clearTimeout(showToast._t);
         showToast._t = setTimeout(() => el.toast.classList.remove("show"), 1500);
+      }
+
+      function applyDaltonSimMatrix(r, g, b, simType, amt = 1.0) {
+        let tr = r, tg = g, tb = b;
+        if (simType === "protan") {
+          tr = 0.567 * r + 0.433 * g;
+          tg = 0.558 * r + 0.442 * g;
+          tb = 0.242 * g + 0.758 * b;
+        } else if (simType === "deutan") {
+          tr = 0.625 * r + 0.375 * g;
+          tg = 0.700 * r + 0.300 * g;
+          tb = 0.300 * g + 0.700 * b;
+        } else if (simType === "tritan") {
+          tr = 0.950 * r + 0.050 * g;
+          tg = 0.433 * g + 0.567 * b;
+          tb = 0.475 * g + 0.525 * b;
+        }
+        return [
+          Math.max(0, Math.min(255, (r + (tr - r) * amt) | 0)),
+          Math.max(0, Math.min(255, (g + (tg - g) * amt) | 0)),
+          Math.max(0, Math.min(255, (b + (tb - b) * amt) | 0))
+        ];
+      }
+
+      function renderDaltonGrid() {
+        const cols = 8;
+        const rows = 6;
+        const w = daltonGrid.width;
+        const h = daltonGrid.height;
+        const pad = 4;
+        const gap = 3;
+        const cellW = (w - pad * 2 - gap * (cols - 1)) / cols;
+        const cellH = (h - pad * 2 - gap * (rows - 1)) / rows;
+
+        daltonCtx.clearRect(0, 0, w, h);
+        for (let row = 0; row < rows; row++) {
+          const lightFactor = 1 - row / (rows - 1);
+          for (let col = 0; col < cols; col++) {
+            const hue = (col / cols) * 330;
+            const sat = 0.85;
+            const val = 0.35 + lightFactor * 0.65;
+            const c = val * sat;
+            const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
+            const m = val - c;
+            let r1 = 0, g1 = 0, b1 = 0;
+            if (hue < 60) { r1 = c; g1 = x; }
+            else if (hue < 120) { r1 = x; g1 = c; }
+            else if (hue < 180) { g1 = c; b1 = x; }
+            else if (hue < 240) { g1 = x; b1 = c; }
+            else if (hue < 300) { r1 = x; b1 = c; }
+            else { r1 = c; b1 = x; }
+
+            const baseR = (r1 + m) * 255;
+            const baseG = (g1 + m) * 255;
+            const baseB = (b1 + m) * 255;
+            const [sr, sg, sb] = applyDaltonSimMatrix(baseR, baseG, baseB, state.simType, 1.0);
+
+            daltonCtx.fillStyle = `rgb(${sr}, ${sg}, ${sb})`;
+            const xPos = pad + col * (cellW + gap);
+            const yPos = pad + row * (cellH + gap);
+            daltonCtx.beginPath();
+            daltonCtx.roundRect(xPos, yPos, cellW, cellH, 4);
+            daltonCtx.fill();
+          }
+        }
+        el.simHint.textContent = UI_TEXT[state.lang].simHints[state.simType] || state.simType;
       }
 
       function renderIshiharaPlate() {
@@ -970,6 +1179,7 @@
       function setHudHidden(hidden) {
         state.hudHidden = Boolean(hidden);
         document.body.classList.toggle("hud-hidden", state.hudHidden);
+        if (state.hudHidden) el.menuDrawer.classList.remove("open");
       }
 
       function syncSourceButtons() {
@@ -977,6 +1187,7 @@
         el.galleryBtn.classList.toggle("active", isGallery);
         el.liveCamBtn.classList.toggle("active", !isGallery);
         el.switchCamBtn.disabled = isGallery;
+        el.flashBtn.disabled = isGallery;
       }
 
       function speakText(text, force = false) {
@@ -1081,36 +1292,15 @@
       }
 
       function getCompareBlindMode() {
-        return state.mode === "normal" ? "deutan" : state.mode;
+        return state.mode === "normal" ? state.simType : state.mode;
       }
 
       function transformPixel(r, g, b, forceBlindFilter) {
         const k = forceBlindFilter ? Math.max(state.strength, 0.8) : state.strength;
-        let nr = r, ng = g, nb = b;
         const activeMode = forceBlindFilter ? getCompareBlindMode() : state.mode;
-
-        if (activeMode === "protan") {
-          const tr = 0.567 * r + 0.433 * g;
-          const tg = 0.558 * r + 0.442 * g;
-          const tb = 0.242 * g + 0.758 * b;
-          nr = r + (tr - r) * k;
-          ng = g + (tg - g) * k;
-          nb = b + (tb - b) * k;
-        } else if (activeMode === "deutan") {
-          const tr = 0.625 * r + 0.375 * g;
-          const tg = 0.700 * r + 0.300 * g;
-          const tb = 0.300 * g + 0.700 * b;
-          nr = r + (tr - r) * k;
-          ng = g + (tg - g) * k;
-          nb = b + (tb - b) * k;
-        } else if (activeMode === "tritan") {
-          const tr = 0.950 * r + 0.050 * g;
-          const tg = 0.433 * g + 0.567 * b;
-          const tb = 0.475 * g + 0.525 * b;
-          nr = r + (tr - r) * k;
-          ng = g + (tg - g) * k;
-          nb = b + (tb - b) * k;
-        }
+        let [nr, ng, nb] = activeMode === "normal"
+          ? [r, g, b]
+          : applyDaltonSimMatrix(r, g, b, activeMode, k);
 
         if (state.popEnabled && state.popColor) {
           const { h, s, l } = rgbToHsl(r, g, b);
@@ -1141,6 +1331,7 @@
             state.popColor = item;
             state.popEnabled = true;
             el.popToggleBtn.classList.add("active");
+            el.menuPopBtn.classList.add("active");
             el.popRow.classList.add("active");
             buildPopPalette();
           });
@@ -1164,6 +1355,7 @@
           if (t.modes[m]) pill.textContent = t.modes[m];
         });
 
+        renderDaltonGrid();
         buildPopPalette();
         syncSourceButtons();
         if (el.testModal.classList.contains("active")) renderIshiharaPlate();
@@ -1190,8 +1382,33 @@
         updateSplitVisuals();
       }
 
+      async function toggleFlash() {
+        const t = UI_TEXT[state.lang];
+        const track = state.stream && state.stream.getVideoTracks ? state.stream.getVideoTracks()[0] : null;
+        if (!track || !track.applyConstraints) {
+          showToast(t.noFlash);
+          return;
+        }
+        const caps = track.getCapabilities ? track.getCapabilities() : {};
+        if (!caps.torch) {
+          showToast(t.noFlash);
+          return;
+        }
+        try {
+          const nextTorch = !state.torchOn;
+          await track.applyConstraints({ advanced: [{ torch: nextTorch }] });
+          state.torchOn = nextTorch;
+          el.flashBtn.classList.toggle("active", state.torchOn);
+          showToast(state.torchOn ? t.flashOn : t.flashOff);
+        } catch (_) {
+          showToast(t.noFlash);
+        }
+      }
+
       async function startCamera(notify = false) {
         state.sourceType = "camera";
+        state.torchOn = false;
+        el.flashBtn.classList.remove("active");
         syncSourceButtons();
 
         if (state.stream) {
@@ -1368,6 +1585,11 @@
 
       canvas.addEventListener("click", (e) => {
         if (draggingSplit) return;
+        if (el.menuDrawer.classList.contains("open")) {
+          el.menuDrawer.classList.remove("open");
+          el.menuBtn.classList.remove("active");
+          return;
+        }
         const rect = canvas.getBoundingClientRect();
         const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
         const relY = (e.clientY - rect.top) / Math.max(1, rect.height);
@@ -1377,18 +1599,56 @@
         }
       });
 
+      el.menuBtn.addEventListener("click", () => {
+        const open = !el.menuDrawer.classList.contains("open");
+        el.menuDrawer.classList.toggle("open", open);
+        el.menuBtn.classList.toggle("active", open);
+        if (open) renderDaltonGrid();
+      });
+
+      el.simPills.addEventListener("click", (e) => {
+        const pill = e.target.closest(".sim-pill");
+        if (!pill) return;
+        state.simType = pill.dataset.sim;
+        el.simPills.querySelectorAll(".sim-pill").forEach((p) => p.classList.toggle("active", p === pill));
+        renderDaltonGrid();
+        updateSplitVisuals();
+      });
+
+      el.menuExamBtn.addEventListener("click", () => {
+        el.menuDrawer.classList.remove("open");
+        el.menuBtn.classList.remove("active");
+        renderIshiharaPlate();
+        el.testModal.classList.add("active");
+      });
+
+      function toggleCrosshair() {
+        state.crosshair = !state.crosshair;
+        el.crosshair.classList.toggle("active", state.crosshair);
+        el.crosshairBtn.classList.toggle("active", state.crosshair);
+        el.menuCrosshairBtn.classList.toggle("active", state.crosshair);
+      }
+
+      function togglePop() {
+        state.popEnabled = !state.popEnabled;
+        if (state.popEnabled && !state.popColor) state.popColor = POP_PALETTE[0];
+        el.popToggleBtn.classList.toggle("active", state.popEnabled);
+        el.menuPopBtn.classList.toggle("active", state.popEnabled);
+        el.popRow.classList.toggle("active", state.popEnabled);
+        buildPopPalette();
+      }
+
+      el.menuCrosshairBtn.addEventListener("click", toggleCrosshair);
+      el.crosshairBtn.addEventListener("click", toggleCrosshair);
+      el.menuPopBtn.addEventListener("click", togglePop);
+      el.popToggleBtn.addEventListener("click", togglePop);
+
       el.zoomSlider.addEventListener("input", () => {
         setZoom(Number(el.zoomSlider.value) / 100);
       });
 
       el.zoomResetBtn.addEventListener("click", () => {
         setZoom(1.0);
-      });
-
-      el.crosshairBtn.addEventListener("click", () => {
-        state.crosshair = !state.crosshair;
-        el.crosshair.classList.toggle("active", state.crosshair);
-        el.crosshairBtn.classList.toggle("active", state.crosshair);
       });
 
       el.splitBtn.addEventListener("click", () => {
@@ -1412,6 +1672,8 @@
             state.uploadedImg = img;
             state.sourceType = "gallery";
             state.frozen = false;
+            state.torchOn = false;
+            el.flashBtn.classList.remove("active");
             el.freezeBtn.textContent = "⏸";
             el.camOverlay.classList.remove("active");
             syncSourceButtons();
@@ -1424,14 +1686,6 @@
 
       el.liveCamBtn.addEventListener("click", async () => {
         await startCamera(true);
-      });
-
-      el.popToggleBtn.addEventListener("click", () => {
-        state.popEnabled = !state.popEnabled;
-        if (state.popEnabled && !state.popColor) state.popColor = POP_PALETTE[0];
-        el.popToggleBtn.classList.toggle("active", state.popEnabled);
-        el.popRow.classList.toggle("active", state.popEnabled);
-        buildPopPalette();
       });
 
       el.textToggleBtn.addEventListener("click", () => {
@@ -1479,6 +1733,8 @@
         showToast(state.frozen ? UI_TEXT[state.lang].frozenMsg : UI_TEXT[state.lang].liveMsg);
       });
 
+      el.flashBtn.addEventListener("click", toggleFlash);
+
       el.saveBtn.addEventListener("click", () => {
         try {
           const link = document.createElement("a");
@@ -1487,11 +1743,6 @@
           link.click();
           showToast(UI_TEXT[state.lang].savedMsg);
         } catch (_) {}
-      });
-
-      el.testBtn.addEventListener("click", () => {
-        renderIshiharaPlate();
-        el.testModal.classList.add("active");
       });
 
       el.nextPlateBtn.addEventListener("click", () => {
@@ -1503,6 +1754,7 @@
 
       el.resetBtn.addEventListener("click", () => {
         state.mode = "normal";
+        state.simType = "protan";
         state.strength = 0.75;
         state.crosshair = true;
         state.split = false;
@@ -1521,14 +1773,20 @@
         el.freezeBtn.textContent = "⏸";
         el.crosshair.classList.add("active");
         el.crosshairBtn.classList.add("active");
+        el.menuCrosshairBtn.classList.add("active");
         el.splitBtn.classList.remove("active");
         el.popToggleBtn.classList.remove("active");
+        el.menuPopBtn.classList.remove("active");
         el.popRow.classList.remove("active");
         el.textToggleBtn.classList.add("active");
         el.colorReadout.classList.remove("hidden");
         el.modePills.querySelectorAll(".pill").forEach((p) => {
           p.classList.toggle("active", p.dataset.mode === "normal");
         });
+        el.simPills.querySelectorAll(".sim-pill").forEach((p) => {
+          p.classList.toggle("active", p.dataset.sim === "protan");
+        });
+        renderDaltonGrid();
         updateSplitVisuals();
         buildPopPalette();
         if (state.sourceType === "camera") startCamera(false);
