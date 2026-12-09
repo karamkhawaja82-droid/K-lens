@@ -4,12 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#090b10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="manifest.json" />
   <title>K Lens</title>
   <style>
     :root {
       --bg: #090b10;
-      --panel: rgba(16, 20, 30, 0.82);
+      --panel: rgba(16, 20, 30, 0.86);
       --panel-solid: #121723;
       --border: rgba(255, 255, 255, 0.14);
       --text: #f3f6fc;
@@ -44,6 +46,7 @@
       height: 100%;
       object-fit: cover;
       background: #05070c;
+      z-index: 1;
     }
 
     .crosshair {
@@ -137,8 +140,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      z-index: 20;
-      background: linear-gradient(to bottom, rgba(5, 7, 12, 0.86), rgba(5, 7, 12, 0));
+      z-index: 25;
+      background: linear-gradient(to bottom, rgba(5, 7, 12, 0.88), rgba(5, 7, 12, 0));
       pointer-events: none;
     }
 
@@ -168,7 +171,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      background: rgba(12, 16, 26, 0.88);
+      background: rgba(12, 16, 26, 0.9);
       backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.2);
       padding: 6px 12px;
@@ -188,7 +191,7 @@
     }
 
     .color-name {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       display: block;
       line-height: 1.15;
@@ -210,7 +213,7 @@
       background: var(--panel);
       backdrop-filter: blur(12px);
       color: var(--text);
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
@@ -224,16 +227,14 @@
       color: #7dd3fc;
     }
 
-    .icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-
     .bottom-dock {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      z-index: 20;
+      z-index: 25;
       padding: 12px 14px 18px;
-      background: linear-gradient(to top, rgba(5, 7, 12, 0.95) 68%, rgba(5, 7, 12, 0));
+      background: linear-gradient(to top, rgba(5, 7, 12, 0.96) 68%, rgba(5, 7, 12, 0));
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -346,12 +347,12 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .shutter-btn {
-      width: 58px;
-      height: 58px;
+      width: 56px;
+      height: 56px;
       border-radius: 50%;
       border: 3px solid #fff;
       background: rgba(255, 255, 255, 0.18);
@@ -361,6 +362,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     .overlay-msg, .modal-backdrop {
@@ -408,10 +410,16 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 10px 11px;
       font-weight: 700;
       font-size: 12px;
       cursor: pointer;
+    }
+
+    .secondary-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent);
+      color: #7dd3fc;
     }
 
     .test-dots {
@@ -476,9 +484,9 @@
     </div>
 
     <div class="top-actions">
-      <button class="icon-btn" id="voiceBtn" title="تشغيل/إطفاء الصوت">🔇</button>
-      <button class="icon-btn active" id="textToggleBtn" title="إظهار/إخفاء الكتابة">Aa</button>
-      <button class="icon-btn" id="langBtn" title="EN/AR">EN</button>
+      <button type="button" class="icon-btn" id="voiceBtn" title="تشغيل/إطفاء الصوت">🔇</button>
+      <button type="button" class="icon-btn active" id="textToggleBtn" title="إظهار/إخفاء الكتابة">Aa</button>
+      <button type="button" class="icon-btn" id="langBtn" title="EN/AR">EN</button>
     </div>
   </div>
 
@@ -486,7 +494,659 @@
 
   <div class="bottom-dock">
     <div class="quick-toggles">
-      <button class="chip-btn active" id="crosshairBtn">🎯 المؤشر</button>
-      <button class="chip-btn" id="splitBtn">◧ مقارنة</button>
-      <button class="chip-btn" id="popToggleBtn">🎨 إبراز لون</button>
-      <button class
+      <button type="button" class="chip-btn active" id="crosshairBtn">🎯 المؤشر</button>
+      <button type="button" class="chip-btn" id="splitBtn">◧ مقارنة</button>
+      <button type="button" class="chip-btn" id="popToggleBtn">🎨 إبراز لون</button>
+      <button type="button" class="chip-btn" id="testBtn">🧪 اختبار سريع</button>
+      <button type="button" class="chip-btn" id="resetBtn">↺ إعادة ضبط</button>
+    </div>
+
+    <div class="sheet">
+      <div class="mode-pills" id="modePills">
+        <button type="button" class="pill active" data-mode="normal">عادي</button>
+        <button type="button" class="pill" data-mode="protan">أحمر (Protan)</button>
+        <button type="button" class="pill" data-mode="deutan">أخضر (Deutan)</button>
+        <button type="button" class="pill" data-mode="tritan">أزرق (Tritan)</button>
+      </div>
+
+      <div class="slider-row">
+        <span id="strengthLabel">الشدة</span>
+        <input type="range" id="strengthSlider" min="0" max="100" value="75" />
+        <span id="strengthValue">75%</span>
+      </div>
+
+      <div class="pop-row" id="popRow">
+        <span id="popLabel" style="font-size:12px;color:var(--muted);">إبراز:</span>
+        <div class="pop-colors" id="popColors"></div>
+      </div>
+
+      <div class="camera-actions">
+        <button type="button" class="secondary-btn" id="selfieBtn">🤳 سيلفي</button>
+        <button type="button" class="secondary-btn" id="switchCamBtn">🔄 تبديل</button>
+        <button type="button" class="shutter-btn" id="freezeBtn" title="تجميد/استئناف">⏸</button>
+        <button type="button" class="secondary-btn" id="saveBtn">💾 حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay-msg" id="camOverlay">
+    <div class="card">
+      <h2 id="camTitle">تشغيل كاميرا K Lens</h2>
+      <p id="camDesc">اسمح بالوصول إلى الكاميرا لمعاينة الألوان مباشرة وتحديد أسماء الألوان في الوقت الفعلي.</p>
+      <button type="button" class="primary-btn" id="startCamBtn">تشغيل الكاميرا</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="testModal">
+    <div class="card">
+      <h3 id="testTitle">فحص سريع للألوان</h3>
+      <p id="testDesc">غيّر الأوضاع اللونية والشدة من الأسفل وراقب وضوح الفروق بين الدوائر التالية:</p>
+      <div class="test-dots">
+        <div class="test-dot" style="background:#ef4444;">أحمر</div>
+        <div class="test-dot" style="background:#22c55e;">أخضر</div>
+        <div class="test-dot" style="background:#3b82f6;">أزرق</div>
+      </div>
+      <div class="row-btns">
+        <button type="button" class="primary-btn" id="closeTestBtn" style="flex:1;">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const video = document.getElementById("video");
+      const canvas = document.getElementById("viewCanvas");
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+      const workCanvas = document.createElement("canvas");
+      const workCtx = workCanvas.getContext("2d", { willReadFrequently: true });
+
+      const state = {
+        lang: "ar",
+        mode: "normal",
+        strength: 0.75,
+        crosshair: true,
+        split: false,
+        splitRatio: 0.5,
+        popEnabled: false,
+        popColor: null,
+        showText: true,
+        voiceEnabled: false,
+        facingMode: "environment",
+        frozen: false,
+        stream: null,
+        lastSpoken: "",
+        lastSpeakTime: 0
+      };
+
+      const POP_PALETTE = [
+        { key: "red", hex: "#ef4444", ar: "أحمر", en: "Red", h: [345, 25] },
+        { key: "orange", hex: "#f97316", ar: "برتقالي", en: "Orange", h: [25, 42] },
+        { key: "yellow", hex: "#eab308", ar: "أصفر", en: "Yellow", h: [42, 68] },
+        { key: "green", hex: "#22c55e", ar: "أخضر", en: "Green", h: [75, 165] },
+        { key: "cyan", hex: "#06b6d4", ar: "سماوي", en: "Cyan", h: [165, 200] },
+        { key: "blue", hex: "#3b82f6", ar: "أزرق", en: "Blue", h: [200, 255] },
+        { key: "purple", hex: "#a855f7", ar: "بنفسجي", en: "Purple", h: [255, 345] }
+      ];
+
+      const UI_TEXT = {
+        ar: {
+          dir: "rtl",
+          langBtn: "EN",
+          centerSub: "المركز • اضغط للنطق",
+          crosshair: "🎯 المؤشر",
+          split: "◧ مقارنة",
+          pop: "🎨 إبراز لون",
+          test: "🧪 اختبار سريع",
+          reset: "↺ إعادة ضبط",
+          modes: {
+            normal: "عادي",
+            protan: "أحمر (Protan)",
+            deutan: "أخضر (Deutan)",
+            tritan: "أزرق (Tritan)"
+          },
+          strength: "الشدة",
+          popLabel: "إبراز:",
+          selfie: "🤳 سيلفي",
+          switchCam: "🔄 تبديل",
+          save: "💾 حفظ",
+          camTitle: "تشغيل كاميرا K Lens",
+          camDesc: "اسمح بالوصول إلى الكاميرا لمعاينة الألوان مباشرة وتحديد أسماء الألوان في الوقت الفعلي.",
+          startCam: "تشغيل الكاميرا",
+          testTitle: "فحص سريع للألوان",
+          testDesc: "غيّر الأوضاع اللونية والشدة من الأسفل وراقب وضوح الفروق بين الدوائر التالية:",
+          close: "إغلاق",
+          frozenMsg: "تم تجميد الصورة",
+          liveMsg: "عادت الكاميرا المباشرة",
+          savedMsg: "تم حفظ اللقطة",
+          resetMsg: "تمت إعادة الضبط",
+          selfieOnMsg: "تم تشغيل كاميرا السيلفي",
+          rearOnMsg: "تم تشغيل الكاميرا الخلفية",
+          noCamMsg: "تعذر الوصول للكاميرا. تأكد من الإذن وHTTPS."
+        },
+        en: {
+          dir: "ltr",
+          langBtn: "AR",
+          centerSub: "Center • Tap to speak",
+          crosshair: "🎯 Target",
+          split: "◧ Split",
+          pop: "🎨 Color Pop",
+          test: "🧪 Quick Test",
+          reset: "↺ Reset",
+          modes: {
+            normal: "Normal",
+            protan: "Protan (Red)",
+            deutan: "Deutan (Green)",
+            tritan: "Tritan (Blue)"
+          },
+          strength: "Strength",
+          popLabel: "Highlight:",
+          selfie: "🤳 Selfie",
+          switchCam: "🔄 Flip",
+          save: "💾 Save",
+          camTitle: "Enable K Lens Camera",
+          camDesc: "Allow camera access for live color assistance and real-time color naming.",
+          startCam: "Enable Camera",
+          testTitle: "Quick Color Check",
+          testDesc: "Adjust color modes and strength below and compare visibility across the circles:",
+          close: "Close",
+          frozenMsg: "Frame frozen",
+          liveMsg: "Live camera resumed",
+          savedMsg: "Snapshot saved",
+          resetMsg: "Settings reset",
+          selfieOnMsg: "Selfie camera enabled",
+          rearOnMsg: "Rear camera enabled",
+          noCamMsg: "Camera unavailable. Check permission and HTTPS."
+        }
+      };
+
+      const el = {
+        crosshair: document.getElementById("crosshair"),
+        splitLine: document.getElementById("splitLine"),
+        splitHandle: document.getElementById("splitHandle"),
+        colorReadout: document.getElementById("colorReadout"),
+        swatch: document.getElementById("swatch"),
+        colorName: document.getElementById("colorName"),
+        colorSub: document.getElementById("colorSub"),
+        voiceBtn: document.getElementById("voiceBtn"),
+        textToggleBtn: document.getElementById("textToggleBtn"),
+        langBtn: document.getElementById("langBtn"),
+        toast: document.getElementById("toast"),
+        crosshairBtn: document.getElementById("crosshairBtn"),
+        splitBtn: document.getElementById("splitBtn"),
+        popToggleBtn: document.getElementById("popToggleBtn"),
+        testBtn: document.getElementById("testBtn"),
+        resetBtn: document.getElementById("resetBtn"),
+        modePills: document.getElementById("modePills"),
+        strengthLabel: document.getElementById("strengthLabel"),
+        strengthSlider: document.getElementById("strengthSlider"),
+        strengthValue: document.getElementById("strengthValue"),
+        popRow: document.getElementById("popRow"),
+        popLabel: document.getElementById("popLabel"),
+        popColors: document.getElementById("popColors"),
+        selfieBtn: document.getElementById("selfieBtn"),
+        switchCamBtn: document.getElementById("switchCamBtn"),
+        freezeBtn: document.getElementById("freezeBtn"),
+        saveBtn: document.getElementById("saveBtn"),
+        camOverlay: document.getElementById("camOverlay"),
+        camTitle: document.getElementById("camTitle"),
+        camDesc: document.getElementById("camDesc"),
+        startCamBtn: document.getElementById("startCamBtn"),
+        testModal: document.getElementById("testModal"),
+        testTitle: document.getElementById("testTitle"),
+        testDesc: document.getElementById("testDesc"),
+        closeTestBtn: document.getElementById("closeTestBtn")
+      };
+
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.toast.classList.remove("show"), 1700);
+      }
+
+      function syncCameraUI() {
+        const isSelfie = state.facingMode === "user";
+        el.selfieBtn.classList.toggle("active", isSelfie);
+      }
+
+      function speakColor(text) {
+        if (!state.voiceEnabled || !("speechSynthesis" in window)) return;
+        const now = Date.now();
+        if (text === state.lastSpoken && now - state.lastSpeakTime < 2200) return;
+        state.lastSpoken = text;
+        state.lastSpeakTime = now;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = state.lang === "ar" ? "ar-SA" : "en-US";
+          window.speechSynthesis.speak(utter);
+        } catch (_) {}
+      }
+
+      function rgbToHsl(r, g, b) {
+        r /= 255; g /= 255; b /= 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        let h = 0, s = 0;
+        const l = (max + min) / 2;
+        if (max !== min) {
+          const d = max - min;
+          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+          switch (max) {
+            case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+            case g: h = (b - r) / d + 2; break;
+            case b: h = (r - g) / d + 4; break;
+          }
+          h *= 60;
+        }
+        return { h, s, l };
+      }
+
+      function classifyColor(r, g, b) {
+        const { h, s, l } = rgbToHsl(r, g, b);
+        const isAr = state.lang === "ar";
+        if (l < 0.14) return { name: isAr ? "أسود" : "Black", key: "black" };
+        if (l > 0.9 && s < 0.18) return { name: isAr ? "أبيض" : "White", key: "white" };
+        if (s < 0.16) {
+          if (l < 0.45) return { name: isAr ? "رمادي داكن" : "Dark Gray", key: "gray" };
+          if (l < 0.75) return { name: isAr ? "رمادي" : "Gray", key: "gray" };
+          return { name: isAr ? "رمادي فاتح" : "Light Gray", key: "gray" };
+        }
+        if (l < 0.25 && s < 0.45) return { name: isAr ? "بني داكن" : "Dark Brown", key: "brown" };
+        if (h >= 12 && h < 42 && l < 0.52 && s < 0.85) return { name: isAr ? "بني" : "Brown", key: "brown" };
+        if (h < 15 || h >= 345) return { name: isAr ? "أحمر" : "Red", key: "red" };
+        if (h < 42) return { name: isAr ? "برتقالي" : "Orange", key: "orange" };
+        if (h < 68) return { name: isAr ? "أصفر" : "Yellow", key: "yellow" };
+        if (h < 165) return { name: isAr ? "أخضر" : "Green", key: "green" };
+        if (h < 200) return { name: isAr ? "سماوي" : "Cyan", key: "cyan" };
+        if (h < 255) return { name: isAr ? "أزرق" : "Blue", key: "blue" };
+        return { name: isAr ? "بنفسجي" : "Purple", key: "purple" };
+      }
+
+      function hueMatchesPop(h, s, l, popItem) {
+        if (!popItem || s < 0.18 || l < 0.12 || l > 0.92) return false;
+        const [minH, maxH] = popItem.h;
+        if (minH > maxH) return h >= minH || h <= maxH;
+        return h >= minH && h <= maxH;
+      }
+
+      function transformPixel(r, g, b) {
+        const k = state.strength;
+        let nr = r, ng = g, nb = b;
+
+        if (state.mode === "protan") {
+          const tr = 0.567 * r + 0.433 * g;
+          const tg = 0.558 * r + 0.442 * g;
+          const tb = 0.242 * g + 0.758 * b;
+          nr = r + (tr - r) * k;
+          ng = g + (tg - g) * k;
+          nb = b + (tb - b) * k;
+        } else if (state.mode === "deutan") {
+          const tr = 0.625 * r + 0.375 * g;
+          const tg = 0.700 * r + 0.300 * g;
+          const tb = 0.300 * g + 0.700 * b;
+          nr = r + (tr - r) * k;
+          ng = g + (tg - g) * k;
+          nb = b + (tb - b) * k;
+        } else if (state.mode === "tritan") {
+          const tr = 0.950 * r + 0.050 * g;
+          const tg = 0.433 * g + 0.567 * b;
+          const tb = 0.475 * g + 0.525 * b;
+          nr = r + (tr - r) * k;
+          ng = g + (tg - g) * k;
+          nb = b + (tb - b) * k;
+        }
+
+        if (state.popEnabled && state.popColor) {
+          const { h, s, l } = rgbToHsl(r, g, b);
+          if (!hueMatchesPop(h, s, l, state.popColor)) {
+            const lum = 0.299 * nr + 0.587 * ng + 0.114 * nb;
+            nr = nr + (lum - nr) * 0.85;
+            ng = ng + (lum - ng) * 0.85;
+            nb = nb + (lum - nb) * 0.85;
+          }
+        }
+
+        return [
+          Math.max(0, Math.min(255, nr | 0)),
+          Math.max(0, Math.min(255, ng | 0)),
+          Math.max(0, Math.min(255, nb | 0))
+        ];
+      }
+
+      function buildPopPalette() {
+        el.popColors.innerHTML = "";
+        POP_PALETTE.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pop-chip" + (state.popColor && state.popColor.key === item.key ? " active" : "");
+          btn.style.background = item.hex;
+          btn.title = state.lang === "ar" ? item.ar : item.en;
+          btn.addEventListener("click", () => {
+            state.popColor = item;
+            state.popEnabled = true;
+            el.popToggleBtn.classList.add("active");
+            el.popRow.classList.add("active");
+            buildPopPalette();
+          });
+          el.popColors.appendChild(btn);
+        });
+      }
+
+      function applyLanguage() {
+        const t = UI_TEXT[state.lang];
+        document.documentElement.lang = state.lang;
+        document.documentElement.dir = t.dir;
+        el.langBtn.textContent = t.langBtn;
+        el.colorSub.textContent = t.centerSub;
+        el.crosshairBtn.textContent = t.crosshair;
+        el.splitBtn.textContent = t.split;
+        el.popToggleBtn.textContent = t.pop;
+        el.testBtn.textContent = t.test;
+        el.resetBtn.textContent = t.reset;
+        el.strengthLabel.textContent = t.strength;
+        el.popLabel.textContent = t.popLabel;
+        el.selfieBtn.textContent = t.selfie;
+        el.switchCamBtn.textContent = t.switchCam;
+        el.saveBtn.textContent = t.save;
+        el.camTitle.textContent = t.camTitle;
+        el.camDesc.textContent = t.camDesc;
+        el.startCamBtn.textContent = t.startCam;
+        el.testTitle.textContent = t.testTitle;
+        el.testDesc.textContent = t.testDesc;
+        el.closeTestBtn.textContent = t.close;
+
+        el.modePills.querySelectorAll(".pill").forEach((pill) => {
+          const m = pill.dataset.mode;
+          if (t.modes[m]) pill.textContent = t.modes[m];
+        });
+
+        buildPopPalette();
+        syncCameraUI();
+      }
+
+      function updateSplitVisuals() {
+        const xPx = window.innerWidth * state.splitRatio;
+        el.splitLine.style.left = `${xPx}px`;
+        el.splitHandle.style.left = `${xPx}px`;
+        el.splitLine.classList.toggle("active", state.split);
+        el.splitHandle.classList.toggle("active", state.split);
+      }
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        updateSplitVisuals();
+      }
+
+      async function startCamera(notifyFacing = false) {
+        if (state.stream) {
+          state.stream.getTracks().forEach((tr) => tr.stop());
+          state.stream = null;
+        }
+        syncCameraUI();
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          el.camOverlay.classList.add("active");
+          showToast(UI_TEXT[state.lang].noCamMsg);
+          return;
+        }
+
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: state.facingMode } },
+            audio: false
+          });
+          state.stream = stream;
+          video.srcObject = stream;
+          await video.play();
+          el.camOverlay.classList.remove("active");
+          if (notifyFacing) {
+            const t = UI_TEXT[state.lang];
+            showToast(state.facingMode === "user" ? t.selfieOnMsg : t.rearOnMsg);
+          }
+        } catch (_) {
+          el.camOverlay.classList.add("active");
+          showToast(UI_TEXT[state.lang].noCamMsg);
+        }
+      }
+
+      function drawSourceToWork(targetW, targetH) {
+        const isSelfie = state.facingMode === "user";
+        workCtx.save();
+        if (isSelfie) {
+          workCtx.translate(targetW, 0);
+          workCtx.scale(-1, 1);
+        }
+        workCtx.drawImage(video, 0, 0, targetW, targetH);
+        workCtx.restore();
+      }
+
+      function renderFrame() {
+        requestAnimationFrame(renderFrame);
+        if (state.frozen || video.readyState < 2) return;
+
+        const vw = video.videoWidth || 640;
+        const vh = video.videoHeight || 480;
+        const targetW = 360;
+        const targetH = Math.max(180, Math.round((vh / vw) * targetW));
+
+        if (workCanvas.width !== targetW || workCanvas.height !== targetH) {
+          workCanvas.width = targetW;
+          workCanvas.height = targetH;
+        }
+
+        drawSourceToWork(targetW, targetH);
+        const img = workCtx.getImageData(0, 0, targetW, targetH);
+        const data = img.data;
+
+        const cx = (targetW / 2) | 0;
+        const cy = (targetH / 2) | 0;
+        const idxCenter = (cy * targetW + cx) * 4;
+        const rawR = data[idxCenter];
+        const rawG = data[idxCenter + 1];
+        const rawB = data[idxCenter + 2];
+
+        const detected = classifyColor(rawR, rawG, rawB);
+        el.swatch.style.background = `rgb(${rawR}, ${rawG}, ${rawB})`;
+        el.colorName.textContent = detected.name;
+        speakColor(detected.name);
+
+        const splitCol = state.split ? Math.round(targetW * state.splitRatio) : targetW;
+
+        for (let y = 0; y < targetH; y++) {
+          const rowOffset = y * targetW * 4;
+          for (let x = 0; x < targetW; x++) {
+            if (state.split && x < splitCol) continue;
+            const p = rowOffset + x * 4;
+            const [tr, tg, tb] = transformPixel(data[p], data[p + 1], data[p + 2]);
+            data[p] = tr;
+            data[p + 1] = tg;
+            data[p + 2] = tb;
+          }
+        }
+
+        workCtx.putImageData(img, 0, 0);
+
+        const cw = canvas.width;
+        const ch = canvas.height;
+        const scale = Math.max(cw / targetW, ch / targetH);
+        const dw = targetW * scale;
+        const dh = targetH * scale;
+        const dx = (cw - dw) / 2;
+        const dy = (ch - dh) / 2;
+
+        ctx.clearRect(0, 0, cw, ch);
+        ctx.drawImage(workCanvas, dx, dy, dw, dh);
+
+        if (state.split) {
+          const splitScreenX = cw * state.splitRatio;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, 0, splitScreenX, ch);
+          ctx.clip();
+          if (state.facingMode === "user") {
+            ctx.translate(dx + dw, dy);
+            ctx.scale(-1, 1);
+            ctx.drawImage(video, 0, 0, dw, dh);
+          } else {
+            ctx.drawImage(video, dx, dy, dw, dh);
+          }
+          ctx.restore();
+        }
+      }
+
+      el.crosshairBtn.addEventListener("click", () => {
+        state.crosshair = !state.crosshair;
+        el.crosshair.classList.toggle("active", state.crosshair);
+        el.crosshairBtn.classList.toggle("active", state.crosshair);
+      });
+
+      el.splitBtn.addEventListener("click", () => {
+        state.split = !state.split;
+        el.splitBtn.classList.toggle("active", state.split);
+        updateSplitVisuals();
+      });
+
+      el.popToggleBtn.addEventListener("click", () => {
+        state.popEnabled = !state.popEnabled;
+        if (state.popEnabled && !state.popColor) state.popColor = POP_PALETTE[0];
+        el.popToggleBtn.classList.toggle("active", state.popEnabled);
+        el.popRow.classList.toggle("active", state.popEnabled);
+        buildPopPalette();
+      });
+
+      el.textToggleBtn.addEventListener("click", () => {
+        state.showText = !state.showText;
+        el.textToggleBtn.classList.toggle("active", state.showText);
+        el.colorReadout.classList.toggle("hidden", !state.showText);
+      });
+
+      el.voiceBtn.addEventListener("click", () => {
+        state.voiceEnabled = !state.voiceEnabled;
+        el.voiceBtn.classList.toggle("active", state.voiceEnabled);
+        el.voiceBtn.textContent = state.voiceEnabled ? "🔊" : "🔇";
+        if (state.voiceEnabled) speakColor(el.colorName.textContent);
+      });
+
+      el.langBtn.addEventListener("click", () => {
+        state.lang = state.lang === "ar" ? "en" : "ar";
+        applyLanguage();
+      });
+
+      el.colorReadout.addEventListener("click", () => {
+        const prevVoice = state.voiceEnabled;
+        state.voiceEnabled = true;
+        state.lastSpoken = "";
+        speakColor(el.colorName.textContent);
+        state.voiceEnabled = prevVoice;
+      });
+
+      el.modePills.addEventListener("click", (e) => {
+        const pill = e.target.closest(".pill");
+        if (!pill) return;
+        state.mode = pill.dataset.mode;
+        el.modePills.querySelectorAll(".pill").forEach((p) => p.classList.toggle("active", p === pill));
+      });
+
+      el.strengthSlider.addEventListener("input", () => {
+        const val = Number(el.strengthSlider.value);
+        state.strength = val / 100;
+        el.strengthValue.textContent = `${val}%`;
+      });
+
+      el.selfieBtn.addEventListener("click", async () => {
+        state.facingMode = state.facingMode === "user" ? "environment" : "user";
+        await startCamera(true);
+      });
+
+      el.switchCamBtn.addEventListener("click", async () => {
+        state.facingMode = state.facingMode === "environment" ? "user" : "environment";
+        await startCamera(true);
+      });
+
+      el.freezeBtn.addEventListener("click", () => {
+        state.frozen = !state.frozen;
+        el.freezeBtn.textContent = state.frozen ? "▶" : "⏸";
+        showToast(state.frozen ? UI_TEXT[state.lang].frozenMsg : UI_TEXT[state.lang].liveMsg);
+      });
+
+      el.saveBtn.addEventListener("click", () => {
+        try {
+          const link = document.createElement("a");
+          link.download = `k-lens-${Date.now()}.png`;
+          link.href = canvas.toDataURL("image/png");
+          link.click();
+          showToast(UI_TEXT[state.lang].savedMsg);
+        } catch (_) {}
+      });
+
+      el.testBtn.addEventListener("click", () => el.testModal.classList.add("active"));
+      el.closeTestBtn.addEventListener("click", () => el.testModal.classList.remove("active"));
+
+      el.resetBtn.addEventListener("click", () => {
+        state.mode = "normal";
+        state.strength = 0.75;
+        state.crosshair = true;
+        state.split = false;
+        state.splitRatio = 0.5;
+        state.popEnabled = false;
+        state.popColor = null;
+        state.showText = true;
+        state.frozen = false;
+
+        el.strengthSlider.value = 75;
+        el.strengthValue.textContent = "75%";
+        el.freezeBtn.textContent = "⏸";
+        el.crosshair.classList.add("active");
+        el.crosshairBtn.classList.add("active");
+        el.splitBtn.classList.remove("active");
+        el.popToggleBtn.classList.remove("active");
+        el.popRow.classList.remove("active");
+        el.textToggleBtn.classList.add("active");
+        el.colorReadout.classList.remove("hidden");
+        el.modePills.querySelectorAll(".pill").forEach((p) => {
+          p.classList.toggle("active", p.dataset.mode === "normal");
+        });
+        updateSplitVisuals();
+        buildPopPalette();
+        showToast(UI_TEXT[state.lang].resetMsg);
+      });
+
+      let draggingSplit = false;
+      function setSplitFromClientX(clientX) {
+        const ratio = clientX / Math.max(1, window.innerWidth);
+        state.splitRatio = Math.max(0.1, Math.min(0.9, ratio));
+        updateSplitVisuals();
+      }
+
+      el.splitHandle.addEventListener("pointerdown", (e) => {
+        draggingSplit = true;
+        el.splitHandle.setPointerCapture(e.pointerId);
+      });
+
+      el.splitHandle.addEventListener("pointermove", (e) => {
+        if (draggingSplit) setSplitFromClientX(e.clientX);
+      });
+
+      el.splitHandle.addEventListener("pointerup", () => {
+        draggingSplit = false;
+      });
+
+      el.startCamBtn.addEventListener("click", () => startCamera(false));
+      window.addEventListener("resize", resizeCanvas);
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("sw.js").catch(() => {});
+        });
+      }
+
+      resizeCanvas();
+      applyLanguage();
+      startCamera(false);
+      requestAnimationFrame(renderFrame);
+    })();
+  </script>
+</body>
+</html>
