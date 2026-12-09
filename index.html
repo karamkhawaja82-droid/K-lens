@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090b10" />
+  <link rel="manifest" href="manifest.json" />
+  <title>K Lens</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --panel: rgba(16, 20, 30, 0.82);
+      --panel-solid: #121723;
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f3f6fc;
+      --muted: #9aa5b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    video { display: none; }
+
+    canvas#viewCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #05070c;
+    }
+
+    .crosshair {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: 34px;
+      height: 34px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 12;
+      display: none;
+    }
+
+    .crosshair.active { display: block; }
+
+    .crosshair::before,
+    .crosshair::after {
+      content: "";
+      position: absolute;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.9);
+      border-radius: 2px;
+    }
+
+    .crosshair::before {
+      left: 50%;
+      top: 0;
+      width: 2px;
+      height: 100%;
+      transform: translateX(-50%);
+    }
+
+    .crosshair::after {
+      top: 50%;
+      left: 0;
+      height: 2px;
+      width: 100%;
+      transform: translateY(-50%);
+    }
+
+    .crosshair-ring {
+      position: absolute;
+      inset: 7px;
+      border: 1.5px solid rgba(56, 189, 248, 0.95);
+      border-radius: 50%;
+    }
+
+    .split-line {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: #fff;
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.85);
+      z-index: 15;
+      display: none;
+      touch-action: none;
+      cursor: ew-resize;
+    }
+
+    .split-handle {
+      position: fixed;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(15, 20, 32, 0.92);
+      border: 2px solid #fff;
+      color: #fff;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 16;
+      touch-action: none;
+    }
+
+    .split-line.active { display: block; }
+    .split-handle.active { display: flex; }
+
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 20;
+      background: linear-gradient(to bottom, rgba(5, 7, 12, 0.86), rgba(5, 7, 12, 0));
+      pointer-events: none;
+    }
+
+    .top-bar > * { pointer-events: auto; }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #a855f7, #22c55e);
+    }
+
+    .color-readout {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(12, 16, 26, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 6px 12px;
+      border-radius: 16px;
+      cursor: pointer;
+    }
+
+    .color-readout.hidden { display: none; }
+
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .color-name {
+      font-size: 16px;
+      font-weight: 800;
+      display: block;
+      line-height: 1.15;
+    }
+
+    .color-sub {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+    }
+
+    .top-actions { display: flex; gap: 6px; }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .icon-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent);
+      color: #7dd3fc;
+    }
+
+    .icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .bottom-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      padding: 12px 14px 18px;
+      background: linear-gradient(to top, rgba(5, 7, 12, 0.95) 68%, rgba(5, 7, 12, 0));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quick-toggles {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .chip-btn {
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .chip-btn.active {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: var(--accent-2);
+      color: #86efac;
+    }
+
+    .sheet {
+      background: var(--panel);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mode-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .pill {
+      padding: 8px 6px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #06101a;
+      font-weight: 800;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+
+    .pop-row {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pop-row.active { display: flex; }
+
+    .pop-colors { display: flex; gap: 7px; flex-wrap: wrap; }
+
+    .pop-chip {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+    }
+
+    .pop-chip.active {
+      transform: scale(1.15);
+      border-color: #fff;
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .camera-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .shutter-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .overlay-msg, .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 11, 18, 0.92);
+      z-index: 35;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .overlay-msg.active, .modal-backdrop.active { display: flex; }
+
+    .card {
+      max-width: 420px;
+      width: 100%;
+      background: var(--panel-solid);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card h2, .card h3, .card p { margin: 0; }
+    .card p { color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+    .primary-btn {
+      background: var(--accent);
+      color: #051019;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .secondary-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .test-dots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 12px;
+      border-radius: 14px;
+      background: #1b2232;
+    }
+
+    .test-dot {
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .row-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .toast {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <video id="video" playsinline autoplay muted></video>
+  <canvas id="viewCanvas"></canvas>
+
+  <div class="crosshair active" id="crosshair"><div class="crosshair-ring"></div></div>
+  <div class="split-line" id="splitLine"></div>
+  <div class="split-handle" id="splitHandle">⇄</div>
+
+  <div class="top-bar">
+    <div class="brand-badge"><span class="brand-dot"></span><span>K Lens</span></div>
+
+    <div class="color-readout" id="colorReadout">
+      <div class="swatch" id="swatch"></div>
+      <div>
+        <span class="color-name" id="colorName">أبيض</span>
+        <span class="color-sub" id="colorSub">المركز • اضغط للنطق</span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="voiceBtn" title="تشغيل/إطفاء الصوت">🔇</button>
+      <button class="icon-btn active" id="textToggleBtn" title="إظهار/إخفاء الكتابة">Aa</button>
+      <button class="icon-btn" id="langBtn" title="EN/AR">EN</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="bottom-dock">
+    <div class="quick-toggles">
+      <button class="chip-btn active" id="crosshairBtn">🎯 المؤشر</button>
+      <button class="chip-btn" id="splitBtn">◧ مقارنة</button>
+      <button class="chip-btn" id="popToggleBtn">🎨 إبراز لون</button>
+      <button class
